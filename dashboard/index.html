@@ -74,13 +74,23 @@ ul{line-height:1.6;padding-left:20px;margin:8px 0}
 a{color:var(--blue)}
 .sources{font-size:13.5px;line-height:1.7;color:var(--muted)}
 .disclaimer{border:1.5px dashed var(--amber);background:var(--amber-soft);border-radius:14px;padding:14px 16px;font-size:14.5px;line-height:1.55}
+.stocks{display:grid;gap:14px}
+@media(min-width:760px){.stocks{grid-template-columns:1fr 1fr}}
+.stock h3{font-size:19px}
+.stock h3 .co{color:var(--muted);font-size:13.5px;font-weight:700}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.metrics div{min-width:0}
+.metrics .mv{font-family:"IBM Plex Mono",monospace;font-size:16.5px;font-weight:600;overflow-wrap:break-word}
+.metrics .ml{color:var(--muted);font-size:11.5px;line-height:1.35;margin-top:1px}
+.stock p{font-size:14.5px}
+.stock .src{font-size:12.5px;color:var(--muted)}
 </style>
 </head>
 <body>
 <main>
   <p class="asof">FOTO DOS DADOS · 24 DE DEZEMBRO DE 2026 · IBOVESPA: FECHAMENTO DE 23/12 · BITCOIN: FECHAMENTO DE 24/12 (UTC)</p>
   <h1>Qual é o melhor mês para comprar ações e cripto?</h1>
-  <p class="lead">Análise dos gráficos de <strong>1 ano</strong> e <strong>6 meses</strong> do Ibovespa (ações brasileiras) e do Bitcoin, cruzada com a <strong>sazonalidade histórica</strong> — como cada mês do calendário costuma se comportar. Dezembro de 2026 ainda está em aberto: os valores do mês são parciais.</p>
+  <p class="lead">Análise dos gráficos de <strong>1 ano</strong> e <strong>6 meses</strong> do Ibovespa, do Bitcoin e das <strong>12 ações de dividendos monitoradas</strong> (PETR4, CPLE3, ITUB4, ALOS3, ISAE4, CXSE3, VIVT3, TAEE11, TIMS3, BBSE3, ITSA4 e VALE3), cruzada com a <strong>sazonalidade histórica</strong> — como cada mês do calendário costuma se comportar. Dezembro de 2026 ainda está em aberto: os valores do mês são parciais.</p>
 
   <section>
     <h2>Resposta curta</h2>
@@ -129,6 +139,18 @@ a{color:var(--blue)}
         <p class="note" id="btcRead"></p>
       </div>
     </div>
+  </section>
+
+  <section>
+    <h2>As ações de dividendos, uma a uma</h2>
+    <p class="lead" style="font-size:15.5px">As 12 ações monitoradas, com fechamentos mensais de dez/2025 a dez/2026 (dezembro parcial, até o pregão de <strong>23/12/2026</strong>). O critério de leitura é o combinado: <strong>dividend yield alto, queda prévia, curva virando para cima depois da queda e negócio de crescimento estável</strong>.</p>
+    <p><strong>Resumo da foto:</strong> só <strong>VIVT3</strong> e <strong>TIMS3</strong> estão em curva ascendente clara após a queda de outubro. <strong>PETR4</strong> e <strong>ALOS3</strong> estabilizam após tombo forte, com os maiores yields da lista. As demais estão descontadas em relação à máxima de 52 semanas, mas dezembro voltou a cair — ainda sem confirmação de reversão. <strong>VALE3</strong> segue em queda contínua.</p>
+    <div class="controls" role="group" aria-label="Período dos gráficos das ações">
+      <button id="btnStocks1y" aria-pressed="true">1 ano</button>
+      <button id="btnStocks6m" aria-pressed="false">6 meses</button>
+    </div>
+    <div class="stocks" id="stockCards"></div>
+    <p class="note" style="margin-top:12px">Preço e máxima de 52 semanas: fechamento de 23/12/2026 (Finnhub/B3; máxima da CPLE3 pela maior cotação do período). Dividend yield de 12 meses conforme a fonte de cada cartão — as metodologias variam entre plataformas (data-com × data de pagamento, JCP bruto × líquido, proventos extraordinários dentro ou fora da janela), então compare os yields com cautela. É o caso de ITUB4 e ITSA4: o yield realizado caiu porque a distribuição extraordinária de 2025 saiu da janela de 12 meses; as carteiras de dividendos de dezembro projetam cerca de 7,7% para ITUB4 nos próximos 12 meses (<a href="https://www.spacemoney.com.br/investimentos/acoes/proventos/dividendos/petrobras-lidera-acoes-de-dividendos-dezembro/">SpaceMoney</a>). “Crescimento estável” aqui é leitura do perfil do negócio (setores defensivos × commodities cíclicas), não auditoria de balanço.</p>
   </section>
 
   <section>
@@ -217,7 +239,8 @@ a{color:var(--blue)}
       Bitcoin mês a mês — <a href="https://finbexo.com/guides/bitcoin-price-analysis">Finbexo</a>;
       sazonalidade do Ibovespa (10 anos) — <a href="https://seasonalityx.com/stocks/ibovespa-index-seasonality">SeasonalityX</a>;
       sazonalidade do Bitcoin (2011–2025) — <a href="https://kryptoliczby.com/en/sezonowosc-bitcoina/">KryptoLiczby</a>;
-      dezembro do Ibovespa em perspectiva — <a href="https://www.ativovirtual.com.br/avnews/artigos/ibovespa-pior-dezembro-desde-2000-o-que-muda">AVNews / Elos Ayta</a>.
+      dezembro do Ibovespa em perspectiva — <a href="https://www.ativovirtual.com.br/avnews/artigos/ibovespa-pior-dezembro-desde-2000-o-que-muda">AVNews / Elos Ayta</a>;
+      ações de dividendos (preço, histórico mensal e máxima de 52 semanas, pregão de 23/12/2026) — Finnhub/B3, com link em cada cartão; dividend yield de 12 meses — fonte linkada em cada cartão (OrganizeSee, Fuolio, Dados B3, StockAnalysis e Morningstar).
       Foto fixa desta data: os números não se atualizam sozinhos ao abrir a página.
     </p>
   </section>
@@ -237,8 +260,8 @@ function fmtPct(v){return (v>0?"+":"") + v.toFixed(2).replace(".",",") + "%";}
 function fmtInt(v){return Math.round(v).toLocaleString("pt-BR");}
 function esc(s){return s;}
 
-function lineChart(el,data,labels,color,fmt){
-  var W=Math.max(el.clientWidth,280), H=280, P={l:8,r:8,t:26,b:30};
+function lineChart(el,data,labels,color,fmt,h){
+  var W=Math.max(el.clientWidth,280), H=h||280, P={l:8,r:8,t:26,b:30};
   var min=Math.min.apply(null,data), max=Math.max.apply(null,data);
   var pad=(max-min)*0.12||1; min-=pad; max+=pad;
   function X(i){return P.l+(W-P.l-P.r)*i/(data.length-1);}
@@ -319,8 +342,58 @@ function renderPrices(){
                     : "De jun/2026 a dez/2026 (parcial): <strong class='down'>"+fmtPct(btCh)+"</strong>. Rali de julho a setembro (US$ 58,6 mil → US$ 83,6 mil) totalmente devolvido entre outubro e dezembro.");
 }
 
+var STOCKS=[
+ {t:"PETR4",co:"Petrobras · petróleo e gás",s:[30.82,37.76,39.33,48.67,49.08,42.00,37.80,43.42,45.02,49.12,52.71,41.83,41.04],hi:59.79,dy:12.4,tag:"a",verdict:"ESTABILIZANDO APÓS O TOMBO",read:"Maior yield da lista e −31,4% abaixo da máxima de outubro, mas o negócio é cíclico (petróleo), não de crescimento estável. Novembro despencou −20,7% e dezembro estabiliza (−1,9%): repique inicial, sem curva ascendente confirmada.",dySrc:"https://www.organizesee.com.br/explorar/acoes/PETR4"},
+ {t:"CPLE3",co:"Copel · energia elétrica",s:[13.08,13.18,14.66,15.43,15.90,14.56,15.02,14.83,14.95,16.00,14.32,16.52,15.20],hi:18.00,dy:7.0,tag:"a",verdict:"DESCONTO SEM REVERSÃO",read:"Elétrica defensiva, yield de 7,0% e +16,2% em 1 ano. Porém dezembro cai −8,0% após o repique de novembro: pelo critério, falta a curva virar para cima de forma sustentada.",dySrc:"https://stockanalysis.com/quote/bvmf/CPLE3/dividend/"},
+ {t:"ITUB4",co:"Itaú Unibanco · bancos",s:[39.23,45.50,46.78,43.48,43.19,40.04,42.18,42.89,39.52,44.28,38.69,43.82,39.23],hi:50.85,dy:2.4,tag:"a",verdict:"DESCONTO SEM REVERSÃO",read:"Banco de crescimento estável e −22,9% abaixo da máxima, mas dezembro cai −10,5% e o yield realizado de 12 meses está baixo (a distribuição extraordinária de 2025 saiu da janela; projeções apontam ~7,7%). Aguardar reversão.",dySrc:"https://www.fuolio.com/market/en-us/stock/sa/itub4"},
+ {t:"ALOS3",co:"Allos · shoppings",s:[28.37,30.90,32.69,30.34,30.65,28.21,28.06,27.09,26.69,29.49,23.50,29.63,27.25],hi:36.26,dy:12.9,tag:"a",verdict:"RECUPERAÇÃO PARCIAL, VOLÁTIL",read:"Yield de 12,9% e recuperação de +18,5% desde a mínima de outubro (R$ 22,99), mas com volatilidade extrema e dezembro em queda de −8,0%. Shoppings dependem do consumo: estabilidade menor que a das elétricas e seguradoras.",dySrc:"https://stockanalysis.com/quote/bvmf/ALOS3/dividend/"},
+ {t:"ISAE4",co:"ISA Energia Brasil · transmissão",s:[27.54,27.86,28.46,29.09,29.51,27.03,28.11,26.89,26.63,27.59,24.76,27.21,25.90],hi:32.19,dy:7.9,tag:"a",verdict:"DESCONTO SEM REVERSÃO",read:"Transmissão é dos negócios mais estáveis da lista e o yield é de 7,9%, com −19,5% de desconto da máxima. Mas dezembro devolve parte do repique de novembro (−4,8%): reversão ainda não confirmada.",dySrc:"https://dadosb3.com/acoes/ISAE4?lang=en"},
+ {t:"CXSE3",co:"Caixa Seguridade · seguros",s:[16.62,17.31,17.79,18.35,18.09,17.71,19.71,20.25,19.34,19.88,21.38,20.58,18.82],hi:22.54,dy:7.3,tag:"a",verdict:"DESCONTO SEM REVERSÃO",read:"Seguradora de crescimento estável, yield de 7,3% e +13,2% em 1 ano. A correção de novembro–dezembro (−12,0% desde o fechamento de outubro) ainda não virou para cima.",dySrc:"https://www.fuolio.com/market/en-us/stock/sa/cxse3"},
+ {t:"VIVT3",co:"Telefônica Brasil (Vivo) · telecom",s:[33.10,37.38,43.18,41.23,39.25,33.82,33.95,32.63,29.85,29.81,30.70,35.39,36.10],hi:43.47,dy:3.4,tag:"g",verdict:"CURVA ASCENDENTE APÓS A QUEDA",read:"A curva mais clara da lista: do fundo de outubro (R$ 29,81) subiu +21,1%, com novembro e dezembro em alta. Negócio estável; o ponto fraco é o yield realizado de 3,4% (projeções das carteiras de dezembro apontam ~7,1%).",dySrc:"https://dadosb3.com/acoes/VIVT3?ano=2004&lang=en"},
+ {t:"TAEE11",co:"Taesa · transmissão",s:[42.11,41.63,44.18,43.01,42.52,39.16,39.78,39.66,39.10,41.81,39.59,41.53,38.96],hi:46.91,dy:8.0,tag:"a",verdict:"DESCONTO SEM REVERSÃO",read:"Transmissora estável, yield de 8,0% e −16,9% abaixo da máxima — mas dezembro marca o menor fechamento da série (−6,2% no mês). Desconto existe; a virada para cima, ainda não.",dySrc:"https://www.fuolio.com/market/en-us/stock/sa/taee11"},
+ {t:"TIMS3",co:"TIM Brasil · telecom",s:[21.34,24.52,27.90,27.46,25.75,21.90,21.87,19.43,18.61,18.33,19.17,22.61,21.83],hi:28.74,dy:6.9,tag:"g",verdict:"CURVA ASCENDENTE APÓS A QUEDA",read:"Reúne os critérios: queda forte até outubro (R$ 18,33 no fechamento, mínima de R$ 16,00), recuperação de +19,1% desde então, yield de 6,9% e negócio estável. Dezembro corrige −3,4% após o salto de novembro, sem desfazer a virada.",dySrc:"https://www.morningstar.com/stocks/bvmf/tims3/quote"},
+ {t:"BBSE3",co:"BB Seguridade · seguros",s:[36.15,37.31,34.68,34.81,33.88,35.40,39.17,41.26,40.40,39.18,41.32,38.16,36.26],hi:44.34,dy:12.7,tag:"a",verdict:"DESCONTO SEM REVERSÃO",read:"Yield de 12,7% e seguradora de crescimento estável, a −18,2% da máxima. Só que novembro e dezembro caem em sequência (−12,2% desde outubro): pelo critério, esperar a curva virar.",dySrc:"https://www.organizesee.com.br/explorar/acoes/BBSE3"},
+ {t:"ITSA4",co:"Itaúsa · holding financeira",s:[11.68,13.66,14.27,13.98,13.92,12.92,13.38,13.82,13.10,14.60,12.45,14.45,12.82],hi:16.63,dy:2.7,tag:"a",verdict:"DESCONTO SEM REVERSÃO",read:"Holding estável e −22,9% abaixo da máxima, mas dezembro cai −11,3% e o yield realizado está baixo (2,7%, mesmo efeito da extraordinária de 2025 fora da janela). Sem reversão por enquanto.",dySrc:"https://www.fuolio.com/market/en-us/stock/sa/itsa4"},
+ {t:"VALE3",co:"Vale · mineração",s:[71.96,84.32,88.47,82.48,81.18,82.82,77.88,76.28,77.85,69.91,62.02,57.60,55.10],hi:91.62,dy:3.7,tag:"r",verdict:"QUEDA CONTÍNUA",read:"−39,9% abaixo da máxima e −29,3% em 6 meses, com dezembro ainda em queda e preço perto da mínima de 52 semanas. Minério é cíclico e o yield de 3,7% não compensa: fora do critério até haver fundo e virada.",dySrc:"https://www.fuolio.com/market/en-us/stock/sa/vale3"}
+];
+var stocksPeriod="1y";
+function fmtBRL(v){return "R$ "+v.toFixed(2).replace(".",",");}
+function renderStocks(){
+  var cut=stocksPeriod==="1y"?0:6;
+  var lb=LABELS.slice(cut);
+  document.getElementById("stockCards").innerHTML=STOCKS.map(function(st,i){
+    var p=st.s[st.s.length-1];
+    var y1=(p/st.s[0]-1)*100, m6=(p/st.s[6]-1)*100, vsHi=(p/st.hi-1)*100;
+    function cls(v){return v>=0?"up":"down";}
+    return '<div class="card stock"><h3>'+st.t+' <span class="co">'+st.co+'</span></h3>'
+      +'<span class="tag '+st.tag+'">'+st.verdict+'</span>'
+      +'<div class="chart" id="chStock'+i+'" role="img" aria-label="Gráfico de preço de '+st.t+', fechamentos mensais"></div>'
+      +'<div class="metrics">'
+      +'<div><div class="mv">'+fmtBRL(p)+'</div><div class="ml">preço em 23/12/2026</div></div>'
+      +'<div><div class="mv">'+st.dy.toFixed(1).replace(".",",")+'%</div><div class="ml">dividend yield 12 meses</div></div>'
+      +'<div><div class="mv down">'+fmtPct(vsHi)+'</div><div class="ml">vs. máxima de 52 sem. ('+fmtBRL(st.hi)+')</div></div>'
+      +'<div><div class="mv '+cls(y1)+'">'+fmtPct(y1)+'</div><div class="ml">em 1 ano (desde dez/2025)</div></div>'
+      +'<div><div class="mv '+cls(m6)+'">'+fmtPct(m6)+'</div><div class="ml">em 6 meses (desde jun/2026)</div></div>'
+      +'<div><div class="mv">'+fmtBRL(Math.min.apply(null,st.s))+'</div><div class="ml">menor fechamento mensal da série</div></div>'
+      +'</div><p>'+st.read+'</p>'
+      +'<p class="src">Fontes: <a href="https://finnhub.io/?q=%22'+st.t+'%2ESA%22">preço e histórico (Finnhub)</a> · <a href="'+st.dySrc+'">dividend yield</a></p></div>';
+  }).join("");
+  STOCKS.forEach(function(st,i){
+    lineChart(document.getElementById("chStock"+i),st.s.slice(cut),lb,css("--green"),fmtBRL,190);
+  });
+}
+function setStocksPeriod(p){
+  stocksPeriod=p;
+  document.getElementById("btnStocks1y").setAttribute("aria-pressed",p==="1y"?"true":"false");
+  document.getElementById("btnStocks6m").setAttribute("aria-pressed",p==="6m"?"true":"false");
+  renderStocks();
+}
+document.getElementById("btnStocks1y").addEventListener("click",function(){setStocksPeriod("1y");});
+document.getElementById("btnStocks6m").addEventListener("click",function(){setStocksPeriod("6m");});
+
 function renderAll(){
   renderPrices();
+  renderStocks();
   barChart(document.getElementById("chMonthly"),
     [monthlyReturns(IBOV),monthlyReturns(BTC)], MONTHS,
     [css("--green"),css("--btc")], null);
