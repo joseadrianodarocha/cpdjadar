@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b3d2a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Investimentos">
+<link rel="icon" href="data:,">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Monitoramento de Investimentos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2ee;--panel:#fff;--ink:#12211a;--muted:#5a6d61;--line:#d8e2d9;
+--green:#0e7a4f;--green-d:#0b3d2a;--green-soft:#e0f1e7;--red:#c0392b;--red-soft:#fbe9e6;
+--amber:#a86e12;--amber-soft:#faf0da;--blue:#1d5fa8;--blue-soft:#e4eef8;--gold:#b8860b;
+--shadow:0 1px 3px rgba(18,33,26,.09)}
+@media(prefers-color-scheme:dark){:root{--bg:#0c120e;--panel:#152019;--ink:#e8f0ea;--muted:#9db3a5;
+--line:#26362c;--green:#3ecf8e;--green-d:#0e2a1e;--green-soft:#173528;--red:#ff7a6b;--red-soft:#3a201c;
+--amber:#f0b64a;--amber-soft:#372c14;--blue:#6db3f2;--blue-soft:#1a2c3f;--gold:#f5c542;--shadow:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,sans-serif;
+padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+main{max-width:1120px;margin:0 auto;padding:18px 14px 56px}
+h1{font-size:clamp(27px,6vw,42px);line-height:1.05;margin:4px 0 8px;font-weight:900;letter-spacing:-.02em}
+h2{font-size:clamp(20px,4vw,27px);margin:0 0 6px;font-weight:800;letter-spacing:-.01em}
+h3{font-size:16px;margin:0 0 6px;font-weight:800}
+p{line-height:1.55;margin:6px 0}
+.lead{color:var(--muted);font-size:16px;max-width:780px}
+.asof{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--muted)}
+section{margin-top:36px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.up{color:var(--green)} .down{color:var(--red)}
+.mono{font-family:"IBM Plex Mono",monospace}
+button,select,input{font:inherit}
+button{min-height:42px;padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);
+background:var(--panel);color:var(--ink);font-weight:700;cursor:pointer}
+button[aria-pressed="true"]{background:var(--green-d);color:#fff;border-color:var(--green-d)}
+@media(prefers-color-scheme:dark){button[aria-pressed="true"]{background:var(--green);color:#08130d;border-color:var(--green)}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.toolbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line)}
+.toolbar .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.search{flex:1 1 180px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;
+padding:10px 14px;background:var(--panel);color:var(--ink);font-size:16px}
+select{min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;
+background:var(--panel);color:var(--ink);font-weight:700}
+.summary{display:grid;gap:12px;margin-top:18px}
+@media(min-width:760px){.summary{grid-template-columns:repeat(4,1fr)}}
+.kpi .v{font-family:"IBM Plex Mono",monospace;font-size:clamp(21px,4vw,29px);font-weight:600}
+.kpi .l{color:var(--muted);font-size:13.5px;margin-top:2px;line-height:1.4}
+.criteria{display:grid;gap:14px}
+@media(min-width:820px){.criteria{grid-template-columns:1fr 1fr 1fr}}
+.criteria label{font-weight:700;font-size:14px;display:block}
+.criteria .val{font-family:"IBM Plex Mono",monospace;color:var(--green);font-weight:600}
+input[type=range]{width:100%;min-height:40px;accent-color:var(--green)}
+.grid{display:grid;gap:12px;margin-top:14px}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+@media(min-width:980px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.asset{display:flex;flex-direction:column;gap:8px}
+.asset .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.ticker{font-size:20px;font-weight:900;letter-spacing:-.01em}
+.co{color:var(--muted);font-size:13px;line-height:1.35}
+.fav{min-width:44px;min-height:44px;padding:6px;font-size:20px;line-height:1;color:var(--muted)}
+.fav.on{color:var(--gold);border-color:var(--gold)}
+.price{font-family:"IBM Plex Mono",monospace;font-size:24px;font-weight:600}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:left}
+.metrics .m{background:var(--bg);border-radius:10px;padding:7px 8px}
+.metrics .mv{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:14.5px}
+.metrics .ml{color:var(--muted);font-size:11px;line-height:1.25;margin-top:1px}
+.tag{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:800}
+.tag.asc{background:var(--green-soft);color:var(--green)}
+.tag.est{background:var(--amber-soft);color:var(--amber)}
+.tag.sem{background:var(--red-soft);color:var(--red)}
+.tag.pass{background:var(--green-d);color:#fff}
+@media(prefers-color-scheme:dark){.tag.pass{background:var(--green);color:#08130d}}
+.tag.grp{background:var(--blue-soft);color:var(--blue)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.read{font-size:13.5px;color:var(--muted);line-height:1.5;margin:0}
+.src{font-size:12.5px}
+.src a{color:var(--blue);display:inline-block;padding:6px 0}
+.spark{width:100%;height:52px;display:block}
+.empty{text-align:center;color:var(--muted);padding:28px 16px}
+.charts{display:grid;gap:12px;margin-top:14px}
+@media(min-width:760px){.charts{grid-template-columns:1fr 1fr}}
+.chart svg{width:100%;height:auto;display:block}
+.chart .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+@media(max-width:700px){table,thead,tbody,tr,th,td{display:block}thead{display:none}
+tr{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:10px;background:var(--panel)}
+td{border:none;padding:5px 0}td::before{content:attr(data-l);display:block;font-size:11.5px;
+color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:700}}
+.sim{display:grid;gap:12px;margin-top:14px}
+@media(min-width:760px){.sim{grid-template-columns:1fr 1fr 1fr}}
+.sim label{font-weight:700;font-size:14px;display:block;margin-bottom:6px}
+.sim input{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;
+padding:10px 14px;background:var(--panel);color:var(--ink);font-size:16px}
+.install{display:grid;gap:12px;margin-top:14px}
+@media(min-width:760px){.install{grid-template-columns:1fr 1fr}}
+.install ol{margin:8px 0;padding-left:22px;line-height:1.65}
+.notice{border:1.5px solid var(--amber);background:var(--amber-soft);border-radius:14px;padding:14px 16px;margin-top:18px}
+footer{margin-top:40px;color:var(--muted);font-size:13px;line-height:1.6}
+footer a{color:var(--blue)}
+</style>
+</head>
+<body>
+<main>
+<p class="asof">FOTO DE 23–24/12/2026 · FECHAMENTOS ANTES DO NATAL · COLETADO EM 25/12/2026</p>
+<h1>Monitoramento de investimentos</h1>
+<p class="lead">Ações de dividendos do Brasil e em dólar, ETFs de dividendos e CDB com juros mensais, lidos pelo seu critério: yield alto, queda prévia a partir da máxima de 52 semanas e curva virando para cima depois da queda.</p>
+
+<div class="summary">
+  <div class="card kpi"><div class="v" id="kTotal">—</div><div class="l">ativos monitorados (ações e ETFs)</div></div>
+  <div class="card kpi"><div class="v up" id="kAsc">—</div><div class="l">em curva ascendente após a queda</div></div>
+  <div class="card kpi"><div class="v" id="kPass">—</div><div class="l">passam nos critérios quantitativos (yield, desconto e curva)</div></div>
+  <div class="card kpi"><div class="v" id="kFav">0</div><div class="l">favoritos marcados neste aparelho</div></div>
+</div>
+
+<section aria-labelledby="crit-h">
+<h2 id="crit-h">Seus critérios de alerta</h2>
+<p class="lead">Ajuste os limites e veja na hora quantos ativos passam. Um ativo “passa” quando o yield atinge o mínimo do grupo, o desconto da máxima de 52 semanas atinge a queda mínima <strong>e</strong> ele está em curva ascendente. Crescimento estável de lucro/receita e payout sustentável entram na leitura de cada cartão.</p>
+<div class="card criteria" style="margin-top:14px">
+  <div><label for="critBr">Yield mínimo — Brasil <span class="val" id="critBrV"></span></label>
+  <input type="range" id="critBr" min="0" max="14" step="0.5" value="6"></div>
+  <div><label for="critUs">Yield mínimo — dólar <span class="val" id="critUsV"></span></label>
+  <input type="range" id="critUs" min="0" max="6" step="0.25" value="2.5"></div>
+  <div><label for="critDrop">Queda mínima da máxima <span class="val" id="critDropV"></span></label>
+  <input type="range" id="critDrop" min="0" max="40" step="1" value="10"></div>
+</div>
+<p id="critResult" style="font-weight:800;margin-top:12px"></p>
+</section>
+
+<section aria-labelledby="ativos-h">
+<h2 id="ativos-h">Ativos monitorados</h2>
+<div class="toolbar">
+  <div class="row">
+    <input class="search" id="search" type="search" placeholder="Buscar por ticker ou empresa…" aria-label="Buscar por ticker ou empresa">
+    <select id="sort" aria-label="Ordenar">
+      <option value="yield">Maior yield</option>
+      <option value="discount">Maior desconto</option>
+      <option value="y1">Variação 1 ano</option>
+      <option value="m6">Variação 6 meses</option>
+      <option value="ticker">Ticker (A–Z)</option>
+    </select>
+  </div>
+  <div class="chips" id="groupChips" role="group" aria-label="Filtrar por grupo"></div>
+  <div class="chips" id="statusChips" role="group" aria-label="Filtrar por status"></div>
+  <div class="chips">
+    <button id="onlyPass" aria-pressed="false">Só quem passa nos critérios quantitativos</button>
+    <button id="onlyFav" aria-pressed="false">★ Só favoritos</button>
+  </div>
+</div>
+<p class="asof" id="countLine" style="margin-top:12px"></p>
+<div class="grid" id="grid"></div>
+<div class="card empty" id="empty" hidden>Nenhum ativo bate com esses filtros. Afrouxe os critérios ou limpe a busca.</div>
+</section>
+
+<section aria-labelledby="graf-h">
+<h2 id="graf-h">Gráficos das principais ações brasileiras</h2>
+<p class="lead">Fechamentos mensais de dez/2025 a dez/2026 (dezembro parcial, até 23/12). Alterne o período para comparar 1 ano e 6 meses.</p>
+<div class="chips" role="group" aria-label="Período do gráfico">
+  <button id="per1y" aria-pressed="true">1 ano</button>
+  <button id="per6m" aria-pressed="false">6 meses</button>
+</div>
+<div class="charts" id="charts"></div>
+</section>
+
+<section aria-labelledby="cdb-h">
+<h2 id="cdb-h">CDB com juros mensais</h2>
+<p class="lead">O CDB com cupom mensal deposita os juros na conta todo mês e devolve o principal só no vencimento — funciona como renda mensal, mas sem reinvestir o cupom você perde os juros sobre juros. Referência da foto: Selic 13,75% a.a. e CDI ≈ 13,65% a.a. em dez/2026; a 100% do CDI, R$ 10 mil rendem ≈ R$ 107/mês brutos.</p>
+<div class="card" style="margin-top:14px;padding:8px 16px">
+<table>
+<thead><tr><th>Produto / emissor</th><th>Taxa</th><th>Vencimento</th><th>Liquidez</th><th>Mínimo</th><th>FGC</th></tr></thead>
+<tbody>
+<tr>
+<td data-l="Produto / emissor"><strong>CDB Renda BV</strong> · Banco BV S.A.<br><span class="src"><a href="https://www.bv.com.br/bv-inspira/investimento/cdb-renda-bv" target="_blank" rel="noopener">Página do produto no BV ↗</a></span></td>
+<td data-l="Taxa" class="mono">116% do CDI</td>
+<td data-l="Vencimento">1 ano (12 meses)</td>
+<td data-l="Liquidez">Principal no vencimento; juros creditados a cada 30 dias</td>
+<td data-l="Mínimo" class="mono">R$ 100</td>
+<td data-l="FGC">Sim, até R$ 250 mil por CPF/instituição</td>
+</tr>
+<tr>
+<td data-l="Produto / emissor"><strong>CDB Renda Mensal</strong> · Banco Bmg<br><span class="co">Produto listado pelo banco; taxa e condições vigentes só aparecem no app.</span></td>
+<td data-l="Taxa">Consultar no app</td>
+<td data-l="Vencimento">Consultar no app</td>
+<td data-l="Liquidez">Juros mensais; principal conforme contrato</td>
+<td data-l="Mínimo">Consultar no app</td>
+<td data-l="FGC">Sim, até R$ 250 mil por CPF/instituição</td>
+</tr>
+<tr>
+<td data-l="Produto / emissor"><strong>Referência: CDB liquidez diária</strong> · Sofisa Direto<br><span class="co">Não paga cupom mensal (juros acumulam), entra como régua de comparação.</span></td>
+<td data-l="Taxa" class="mono">105% do CDI</td>
+<td data-l="Vencimento">3 anos</td>
+<td data-l="Liquidez">Diária, a partir do dia seguinte</td>
+<td data-l="Mínimo" class="mono">R$ 1</td>
+<td data-l="FGC">Sim, até R$ 250 mil por CPF/instituição</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p style="margin-top:12px">Antes de aplicar, confira no app do emissor a taxa vigente, o vencimento exato e se há carência: bancos mudam essas condições sem aviso. O IR segue a tabela regressiva (22,5% até 180 dias, caindo a 15% após 720 dias) e incide sobre cada cupom.</p>
+
+<h3 style="margin-top:22px">Simulador de cupom mensal</h3>
+<div class="sim">
+  <div class="card"><label for="simVal">Valor aplicado (R$)</label>
+  <input id="simVal" type="number" inputmode="decimal" min="0" step="100" value="10000"></div>
+  <div class="card"><label for="simPct">Taxa (% do CDI)</label>
+  <input id="simPct" type="number" inputmode="decimal" min="0" step="1" value="116"></div>
+  <div class="card"><label for="simCdi">CDI (% ao ano)</label>
+  <input id="simCdi" type="number" inputmode="decimal" min="0" step="0.05" value="13.65"></div>
+</div>
+<p id="simOut" style="font-weight:800;margin-top:12px"></p>
+<p class="co">Estimativa com taxa constante e mês médio; o cupom real varia com os dias úteis de cada mês. IR estimado pela alíquota do prazo de 1 ano (17,5%).</p>
+</section>
+
+<section aria-labelledby="inst-h">
+<h2 id="inst-h">Instalar no celular</h2>
+<p class="lead">Este app funciona direto no navegador e também pode ficar na tela inicial, como um aplicativo comum, no Android e no iPhone.</p>
+<div class="install">
+  <div class="card"><h3>Android (Chrome)</h3>
+  <ol>
+    <li>Abra esta página no <strong>Chrome</strong>.</li>
+    <li>Toque no menu <strong>⋮</strong> (canto superior direito).</li>
+    <li>Toque em <strong>Instalar app</strong> — ou em <strong>Adicionar à tela inicial</strong>, se for essa a opção que aparecer.</li>
+    <li>Confirme em <strong>Instalar</strong>. O ícone aparece na tela inicial e o app abre em tela cheia.</li>
+  </ol></div>
+  <div class="card"><h3>iPhone / iPad (Safari)</h3>
+  <ol>
+    <li>Abra esta página no <strong>Safari</strong> (não funciona pelo Chrome no iOS).</li>
+    <li>Toque em <strong>Compartilhar</strong> (o quadrado com a seta para cima).</li>
+    <li>Role e toque em <strong>Adicionar à Tela de Início</strong>.</li>
+    <li>Toque em <strong>Adicionar</strong>. O ícone aparece na tela inicial e o app abre em tela cheia.</li>
+  </ol></div>
+</div>
+</section>
+
+<div class="notice"><strong>Aviso:</strong> isto é monitoramento informativo, <strong>não é recomendação de investimento</strong>. Preços, yields e status são uma foto de 23–24/12/2026 e mudam todo dia de pregão; yields de 12 meses variam conforme a fonte e podem incluir proventos extraordinários que não se repetem. Confira os números atuais e o seu perfil antes de qualquer decisão.</div>
+
+<footer>
+<p>Fontes da foto (23–24/12/2026): fechamentos e máximas de 52 semanas via Finnhub/B3; yields de 12 meses via StockAnalysis, Fuolio, Dados B3, Morningstar e Organizesee (link em cada cartão — fontes podem divergir entre si); séries mensais das 12 ações principais do dashboard de 24/12/2026; CDB Renda BV na página do Banco BV; Selic/CDI de dez/2026 conforme levantamentos públicos citados na seção de CDB. Status (curva ascendente / estabilizando / sem reversão) é leitura do fechamento de dezembro e da variação recente, não previsão.</p>
+<p>Favoritos ficam salvos neste aparelho/navegador. Para atualizar os números, peça uma nova foto ao Muse.</p>
+</footer>
+</main>
+<script>
+"use strict";
+var LABELS=["dez/25","jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez*"];
+var GROUPS={br:"Brasil · dividendos",usd:"Dividendos em dólar",etf:"ETFs de dividendos"};
+var STATUS={asc:"Em curva ascendente",est:"Estabilizando",sem:"Sem reversão"};
+/* s = fechamentos mensais dez/25..dez/26* (12 ações do dashboard); demais: preço, máxima 52s,
+   yield 12m, variações 6m/1a da foto de 23-24/12/2026 */
+var ASSETS=[
+{t:"PETR4",co:"Petrobras · petróleo e gás",g:["br"],cur:"R$",s:[30.82,37.76,39.33,48.67,49.08,42.00,37.80,43.42,45.02,49.12,52.71,41.83,41.04],hi:59.79,dy:12.4,st:"est",read:"Yield alto e bem abaixo da máxima de outubro, mas o negócio é cíclico (petróleo). Novembro despencou e dezembro estabiliza: repique inicial, sem curva ascendente confirmada.",src:"https://www.organizesee.com.br/explorar/acoes/PETR4"},
+{t:"CPLE3",co:"Copel · energia elétrica",g:["br"],cur:"R$",s:[13.08,13.18,14.66,15.43,15.90,14.56,15.02,14.83,14.95,16.00,14.32,16.52,15.20],hi:18.00,dy:7.0,st:"sem",read:"Elétrica defensiva com yield de 7,0%. Dezembro cai após o repique de novembro: falta a curva virar para cima de forma sustentada.",src:"https://stockanalysis.com/quote/bvmf/CPLE3/dividend/"},
+{t:"ITUB4",co:"Itaú Unibanco · bancos",g:["br"],cur:"R$",s:[39.23,45.50,46.78,43.48,43.19,40.04,42.18,42.89,39.52,44.28,38.69,43.82,39.23],hi:50.85,dy:2.4,st:"sem",read:"Banco de crescimento estável e descontado da máxima, mas dezembro cai forte e o yield realizado de 12 meses está baixo (a extraordinária de 2025 saiu da janela). Aguardar reversão.",src:"https://www.fuolio.com/market/en-us/stock/sa/itub4"},
+{t:"ALOS3",co:"Allos · shoppings",g:["br"],cur:"R$",s:[28.37,30.90,32.69,30.34,30.65,28.21,28.06,27.09,26.69,29.49,23.50,29.63,27.25],hi:36.26,dy:12.9,st:"est",read:"Yield alto e recuperação desde a mínima de outubro, mas com volatilidade extrema e dezembro em queda. Shoppings dependem do consumo: estabilidade menor que elétricas e seguradoras.",src:"https://stockanalysis.com/quote/bvmf/ALOS3/dividend/"},
+{t:"ISAE4",co:"ISA Energia Brasil · transmissão",g:["br"],cur:"R$",s:[27.54,27.86,28.46,29.09,29.51,27.03,28.11,26.89,26.63,27.59,24.76,27.21,25.90],hi:32.19,dy:7.9,st:"sem",read:"Transmissão é dos negócios mais estáveis da lista, com desconto da máxima. Dezembro devolve parte do repique de novembro: reversão ainda não confirmada.",src:"https://dadosb3.com/acoes/ISAE4?lang=en"},
+{t:"CXSE3",co:"Caixa Seguridade · seguros",g:["br"],cur:"R$",s:[16.62,17.31,17.79,18.35,18.09,17.71,19.71,20.25,19.34,19.88,21.38,20.58,18.82],hi:22.54,dy:7.3,st:"sem",read:"Seguradora de crescimento estável e yield de 7,3%. A correção de novembro–dezembro ainda não virou para cima.",src:"https://www.fuolio.com/market/en-us/stock/sa/cxse3"},
+{t:"VIVT3",co:"Telefônica Brasil (Vivo) · telecom",g:["br"],cur:"R$",s:[33.10,37.38,43.18,41.23,39.25,33.82,33.95,32.63,29.85,29.81,30.70,35.39,36.10],hi:43.47,dy:3.4,st:"asc",read:"A curva mais clara da lista brasileira: do fundo de outubro subiu com novembro e dezembro em alta. Negócio estável; o ponto fraco é o yield realizado de 3,4%.",src:"https://dadosb3.com/acoes/VIVT3?ano=2004&lang=en"},
+{t:"TAEE11",co:"Taesa · transmissão",g:["br"],cur:"R$",s:[42.11,41.63,44.18,43.01,42.52,39.16,39.78,39.66,39.10,41.81,39.59,41.53,38.96],hi:46.91,dy:8.0,st:"sem",read:"Transmissora estável, yield de 8,0% e desconto da máxima — mas dezembro marca o menor fechamento da série. Desconto existe; a virada, ainda não.",src:"https://www.fuolio.com/market/en-us/stock/sa/taee11"},
+{t:"TIMS3",co:"TIM Brasil · telecom",g:["br"],cur:"R$",s:[21.34,24.52,27.90,27.46,25.75,21.90,21.87,19.43,18.61,18.33,19.17,22.61,21.83],hi:28.74,dy:6.9,st:"asc",read:"Reúne os critérios: queda forte até outubro, recuperação desde então, yield de 6,9% e negócio estável. Dezembro corrige após o salto de novembro, sem desfazer a virada.",src:"https://www.morningstar.com/stocks/bvmf/tims3/quote"},
+{t:"BBSE3",co:"BB Seguridade · seguros",g:["br"],cur:"R$",s:[36.15,37.31,34.68,34.81,33.88,35.40,39.17,41.26,40.40,39.18,41.32,38.16,36.26],hi:44.34,dy:12.7,st:"sem",read:"Yield de 12,7% e seguradora estável, descontada da máxima. Novembro e dezembro caem em sequência: pelo critério, esperar a curva virar.",src:"https://www.organizesee.com.br/explorar/acoes/BBSE3"},
+{t:"ITSA4",co:"Itaúsa · holding financeira",g:["br"],cur:"R$",s:[11.68,13.66,14.27,13.98,13.92,12.92,13.38,13.82,13.10,14.60,12.45,14.45,12.82],hi:16.63,dy:2.7,st:"sem",read:"Holding estável e descontada da máxima, mas dezembro cai forte e o yield realizado está baixo. Sem reversão por enquanto.",src:"https://www.fuolio.com/market/en-us/stock/sa/itsa4"},
+{t:"VALE3",co:"Vale · mineração",g:["br"],cur:"R$",s:[71.96,84.32,88.47,82.48,81.18,82.82,77.88,76.28,77.85,69.91,62.02,57.60,55.10],hi:91.62,dy:3.7,st:"sem",read:"Muito abaixo da máxima, dezembro ainda em queda e preço perto da mínima de 52 semanas. Minério é cíclico e o yield não compensa: fora do critério até haver fundo e virada.",src:"https://www.fuolio.com/market/en-us/stock/sa/vale3"},
+{t:"UGPA3",co:"Ultrapar · distribuição de combustíveis",g:["br"],cur:"R$",p:31.72,hi:41.00,dy:6.3,m6:23.9,y1:52.1,st:"est",read:"Subiu muito em 2026 e recuou cerca de um quinto desde o pico de outubro; dezembro anda de lado abaixo da média de 50 dias (R$ 32,90). Yield acima do mínimo, curva ainda não confirmada.",src:"https://www.fuolio.com/market/en-us/stock/sa/ugpa3"},
+{t:"ABEV3",co:"Ambev · bebidas",g:["br"],cur:"R$",p:14.99,hi:17.04,dy:3.5,m6:-10.4,y1:9.3,st:"sem",read:"Dezembro em queda forte e preço abaixo da média de 50 dias. Yield de 12 meses abaixo do mínimo brasileiro: fora do critério nesta foto.",src:"https://dadosb3.com/acoes/ABEV3?ano=2026&lang=en"},
+{t:"B3SA3",co:"B3 · bolsa e infraestrutura de mercado",g:["br"],cur:"R$",p:15.35,hi:24.28,dy:4.9,m6:2.9,y1:11.9,st:"sem",read:"Desconto grande da máxima, mas dezembro cai e o preço segue abaixo da média de 50 dias. Negócio ligado ao volume de mercado, menos estável que elétricas e seguradoras.",src:"https://stockanalysis.com/quote/bvmf/B3SA3/statistics/"},
+{t:"CPFE3",co:"CPFL Energia · energia elétrica",g:["br"],cur:"R$",p:42.28,hi:57.21,dy:8.8,m6:-7.1,y1:-20.6,st:"sem",read:"Yield alto e desconto grande, porém a tendência de 1 ano é de queda e dezembro segue fraco. Pelo critério, falta o fundo e a virada.",src:"https://dadosb3.com/acoes/CPFE3?ano=2006&lang=en"},
+{t:"ALUP11",co:"Alupar · transmissão e geração",g:["br"],cur:"R$",p:32.64,hi:40.95,dy:3.0,m6:-0.5,y1:2.1,st:"est",read:"Elétrica estável andando de lado nos últimos 6 meses, com desconto da máxima. O yield de 12 meses está abaixo do mínimo: monitorar, sem passar no critério.",src:"https://dadosb3.com/acoes/ALUP11?lang=en"},
+{t:"PSSA3",co:"Porto Seguro · seguros",g:["br"],cur:"R$",p:40.32,hi:55.72,dy:6.1,m6:-24.3,y1:-15.8,st:"sem",read:"Seguradora de crescimento estável com yield no mínimo e desconto grande, mas a queda de 6 meses é forte e dezembro não mostra fundo. Aguardar reversão.",src:"https://www.fuolio.com/market/en-us/stock/sa/pssa3"},
+{t:"KO",co:"Coca-Cola · bebidas",g:["usd"],cur:"US$",p:94.07,hi:100.56,dy:2.3,m6:13.8,y1:34.6,st:"est",read:"Clássica pagadora em dólar, perto da máxima após ano forte. Pouco desconto: não é a foto de “queda prévia” do critério.",src:"https://finnhub.io/?q=%22KO%22"},
+{t:"PG",co:"Procter & Gamble · consumo",g:["usd"],cur:"US$",p:176.49,hi:178.24,dy:2.5,m6:18.4,y1:21.9,st:"asc",read:"Em curva ascendente e colada na máxima de 52 semanas. Yield no mínimo em dólar, mas sem desconto para o critério de queda.",src:"https://finnhub.io/?q=%22PG%22"},
+{t:"JNJ",co:"Johnson & Johnson · saúde",g:["usd"],cur:"US$",p:257.80,hi:290.25,dy:2.1,m6:1.2,y1:24.1,st:"est",read:"Defensiva de saúde, andando de lado nos últimos 6 meses com desconto moderado. Yield abaixo do mínimo em dólar.",src:"https://finnhub.io/?q=%22JNJ%22"},
+{t:"PEP",co:"PepsiCo · bebidas e snacks",g:["usd"],cur:"US$",p:141.70,hi:171.48,dy:4.3,m6:0.4,y1:-1.3,st:"est",read:"Yield em dólar dos mais altos da lista e desconto grande da máxima, com os últimos 6 meses de lado: estabilizando, sem virada confirmada.",src:"https://finnhub.io/?q=%22PEP%22"},
+{t:"MCD",co:"McDonald's · restaurantes",g:["usd"],cur:"US$",p:286.92,hi:341.75,dy:2.7,m6:6.4,y1:-7.6,st:"asc",read:"Desconto relevante da máxima e recuperação nos últimos 6 meses, com yield acima do mínimo: das que mais se aproximam do critério em dólar.",src:"https://finnhub.io/?q=%22MCD%22"},
+{t:"VZ",co:"Verizon · telecom",g:["usd"],cur:"US$",p:51.25,hi:51.68,dy:5.5,m6:10.2,y1:26.7,st:"asc",read:"Maior yield em dólar da lista e em alta, mas já de volta à máxima: a janela do desconto fechou nesta foto.",src:"https://finnhub.io/?q=%22VZ%22"},
+{t:"T",co:"AT&T · telecom",g:["usd"],cur:"US$",p:24.44,hi:29.44,dy:4.5,m6:7.6,y1:-0.9,st:"asc",read:"Yield alto, desconto da máxima e recuperação recente: reúne yield, queda prévia e curva virando no grupo em dólar.",src:"https://finnhub.io/?q=%22T%22"},
+{t:"XOM",co:"Exxon Mobil · petróleo",g:["usd"],cur:"US$",p:160.03,hi:188.50,dy:2.6,m6:17.3,y1:34.5,st:"asc",read:"Em alta forte com desconto ainda relevante da máxima e yield no mínimo. Lembre que petróleo é cíclico, não crescimento estável.",src:"https://finnhub.io/?q=%22XOM%22"},
+{t:"CVX",co:"Chevron · petróleo",g:["usd"],cur:"US$",p:210.10,hi:236.48,dy:3.4,m6:22.6,y1:39.8,st:"est",read:"Ano muito forte e yield acima do mínimo, com dezembro de lado. Cíclica de petróleo: o desconto restante pede cautela na leitura.",src:"https://finnhub.io/?q=%22CVX%22"},
+{t:"ABBV",co:"AbbVie · farmacêutica",g:["usd"],cur:"US$",p:295.00,hi:302.98,dy:2.4,m6:15.5,y1:27.2,st:"est",read:"Perto da máxima após ano forte, yield um pouco abaixo do mínimo em dólar. Sem desconto para o critério.",src:"https://finnhub.io/?q=%22ABBV%22"},
+{t:"HD",co:"Home Depot · varejo de construção",g:["usd"],cur:"US$",p:332.41,hi:397.63,dy:2.8,m6:-4.7,y1:-5.0,st:"sem",read:"Desconto grande e yield acima do mínimo, mas 6 meses e dezembro em queda: sem reversão nesta foto.",src:"https://finnhub.io/?q=%22HD%22"},
+{t:"AVGO",co:"Broadcom · semicondutores",g:["usd"],cur:"US$",p:396.79,hi:495.00,dy:0.7,m6:9.1,y1:13.1,st:"asc",read:"Curva ascendente e desconto da máxima, porém yield muito abaixo do mínimo: é ação de crescimento, não de dividendos.",src:"https://finnhub.io/?q=%22AVGO%22"},
+{t:"MSFT",co:"Microsoft · tecnologia",g:["usd"],cur:"US$",p:465.20,hi:559.15,dy:0.8,m6:25.1,y1:-4.3,st:"est",read:"Recuperação forte em 6 meses com desconto da máxima, mas yield abaixo de 1%: fora do critério de dividendos.",src:"https://finnhub.io/?q=%22MSFT%22"},
+{t:"AAPL",co:"Apple · tecnologia",g:["usd"],cur:"US$",p:345.53,hi:360.83,dy:0.3,m6:21.8,y1:26.4,st:"est",read:"Perto da máxima e yield simbólico. Monitorada pelo tamanho, não pelo dividendo.",src:"https://finnhub.io/?q=%22AAPL%22"},
+{t:"SCHD",co:"Schwab US Dividend Equity ETF",g:["usd","etf"],cur:"US$",p:34.86,hi:36.38,dy:3.0,m6:8.5,y1:26.0,st:"est",read:"ETF de dividendos de qualidade dos EUA, yield acima do mínimo e perto da máxima após ano forte. Pouco desconto nesta foto.",src:"https://finnhub.io/?q=%22SCHD%22"},
+{t:"DIVO11",co:"ETF de dividendos da B3 (IDIV)",g:["etf"],cur:"R$",p:119.54,hi:148.71,dy:6.7,m6:-4.9,y1:2.6,st:"sem",read:"Cesta de pagadoras brasileiras com yield de 12 meses acima do mínimo e desconto grande, mas dezembro em queda: sem reversão confirmada.",src:"https://stockanalysis.com/quote/bvmf/DIVO11/history/"},
+{t:"VYM",co:"Vanguard High Dividend Yield ETF",g:["etf"],cur:"US$",p:161.14,hi:167.61,dy:2.3,m6:1.9,y1:11.1,st:"asc",read:"ETF amplo de dividendos dos EUA, acima da média de 50 dias e perto da máxima. Yield um pouco abaixo do mínimo em dólar.",src:"https://finnhub.io/?q=%22VYM%22"},
+{t:"DVY",co:"iShares Select Dividend ETF",g:["etf"],cur:"US$",p:153.71,hi:167.06,dy:3.7,m6:-2.8,y1:7.8,st:"sem",read:"Yield acima do mínimo e desconto moderado, mas dezembro em queda e abaixo da média de 50 dias: aguardar virada.",src:"https://finnhub.io/?q=%22DVY%22"},
+{t:"HDV",co:"iShares Core High Dividend ETF",g:["etf"],cur:"US$",p:30.40,hi:31.43,dy:3.1,m6:9.1,y1:24.6,st:"est",read:"Yield acima do mínimo e ano forte, perto da máxima. Estabilizando no topo, sem o desconto que o critério pede.",src:"https://finnhub.io/?q=%22HDV%22"}
+];
+ASSETS.forEach(function(a){
+  if(a.s){a.p=a.s[a.s.length-1];a.y1=(a.p/a.s[0]-1)*100;a.m6=(a.p/a.s[6]-1)*100;}
+  a.disc=(1-a.p/a.hi)*100;
+});
+var state={group:"all",status:"all",q:"",sort:"yield",onlyPass:false,onlyFav:false,period:"1y"};
+var favs=[];
+try{favs=JSON.parse(localStorage.getItem("monit-invest-favs")||"[]");}catch(e){favs=[];}
+function saveFavs(){try{localStorage.setItem("monit-invest-favs",JSON.stringify(favs));}catch(e){}}
+function fmt(n,d){return n.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});}
+function pct(n){return (n>0?"+":"")+fmt(n,1)+"%";}
+function cls(n){return n>=0?"up":"down";}
+function crit(){return{br:+document.getElementById("critBr").value,
+  us:+document.getElementById("critUs").value,drop:+document.getElementById("critDrop").value};}
+function passes(a){var c=crit(),min=a.g.indexOf("br")>=0||a.t==="DIVO11"?c.br:c.us;
+  return a.dy>=min&&a.disc>=c.drop&&a.st==="asc";}
+function spark(a){
+  if(!a.s)return"";
+  var w=300,h=52,pad=3,min=Math.min.apply(null,a.s),max=Math.max.apply(null,a.s);
+  var pts=a.s.map(function(v,i){return (pad+i*(w-2*pad)/(a.s.length-1)).toFixed(1)+","+
+    (h-pad-(v-min)/(max-min||1)*(h-2*pad)).toFixed(1);}).join(" ");
+  var col=a.y1>=0?"var(--green)":"var(--red)";
+  return '<svg class="spark" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true">'+
+    '<polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+}
+function card(a){
+  var fav=favs.indexOf(a.t)>=0;
+  return '<article class="card asset"><div class="top"><div><div class="ticker">'+a.t+'</div>'+
+  '<div class="co">'+a.co+'</div></div>'+
+  '<button class="fav'+(fav?" on":"")+'" data-fav="'+a.t+'" aria-pressed="'+fav+'" aria-label="Favoritar '+a.t+'">'+(fav?"★":"☆")+'</button></div>'+
+  '<div class="price">'+a.cur+" "+fmt(a.p,2)+'</div>'+spark(a)+
+  '<div class="metrics">'+
+  '<div class="m"><div class="mv">'+fmt(a.dy,1)+'%</div><div class="ml">yield 12m</div></div>'+
+  '<div class="m"><div class="mv">−'+fmt(a.disc,1)+'%</div><div class="ml">da máxima 52s</div></div>'+
+  '<div class="m"><div class="mv '+cls(a.m6)+'">'+pct(a.m6)+'</div><div class="ml">6 meses</div></div>'+
+  '<div class="m"><div class="mv '+cls(a.y1)+'">'+pct(a.y1)+'</div><div class="ml">1 ano</div></div></div>'+
+  '<div class="tags"><span class="tag '+a.st+'">'+STATUS[a.st]+'</span>'+
+  a.g.map(function(g){return '<span class="tag grp">'+GROUPS[g]+'</span>';}).join("")+
+  (passes(a)?'<span class="tag pass">Passa nos critérios quantitativos</span>':"")+'</div>'+
+  '<p class="read">'+a.read+'</p>'+
+  '<div class="src"><a href="'+a.src+'" target="_blank" rel="noopener">Fonte do yield/preço ↗</a></div></article>';
+}
+function render(){
+  var list=ASSETS.filter(function(a){
+    if(state.group!=="all"&&a.g.indexOf(state.group)<0)return false;
+    if(state.status!=="all"&&a.st!==state.status)return false;
+    if(state.onlyPass&&!passes(a))return false;
+    if(state.onlyFav&&favs.indexOf(a.t)<0)return false;
+    if(state.q&&(a.t+" "+a.co).toLowerCase().indexOf(state.q)<0)return false;
+    return true;});
+  var key={yield:"dy",discount:"disc",y1:"y1",m6:"m6"}[state.sort];
+  list.sort(function(x,y){return state.sort==="ticker"?x.t.localeCompare(y.t):y[key]-x[key];});
+  document.getElementById("grid").innerHTML=list.map(card).join("");
+  document.getElementById("empty").hidden=list.length>0;
+  document.getElementById("countLine").textContent="MOSTRANDO "+list.length+" DE "+ASSETS.length+" ATIVOS";
+  var np=ASSETS.filter(passes).length;
+  document.getElementById("kTotal").textContent=ASSETS.length;
+  document.getElementById("kAsc").textContent=ASSETS.filter(function(a){return a.st==="asc";}).length;
+  document.getElementById("kPass").textContent=np;
+  document.getElementById("kFav").textContent=favs.length;
+  var names=ASSETS.filter(passes).map(function(a){return a.t;}).join(", ");
+  document.getElementById("critResult").textContent=np===0?
+    "Nenhum ativo passa nos critérios quantitativos com esses limites nesta foto.":
+    np+(np===1?" ativo passa":" ativos passam")+" nos critérios quantitativos (yield, desconto e curva): "+names+".";
+  document.querySelectorAll("[data-fav]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var t=b.getAttribute("data-fav"),i=favs.indexOf(t);
+      if(i>=0)favs.splice(i,1);else favs.push(t);
+      saveFavs();render();});});
+}
+function chips(id,items,get,set){
+  var el=document.getElementById(id);
+  el.innerHTML=items.map(function(it){
+    return '<button data-v="'+it[0]+'" aria-pressed="'+(get()===it[0])+'">'+it[1]+"</button>";}).join("");
+  el.querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click",function(){set(b.getAttribute("data-v"));
+      chips(id,items,get,set);render();});});
+}
+chips("groupChips",[["all","Todos os grupos"],["br","Brasil"],["usd","Em dólar"],["etf","ETFs"]],
+  function(){return state.group;},function(v){state.group=v;});
+chips("statusChips",[["all","Todos os status"],["asc","Curva ascendente"],["est","Estabilizando"],["sem","Sem reversão"]],
+  function(){return state.status;},function(v){state.status=v;});
+document.getElementById("search").addEventListener("input",function(e){
+  state.q=e.target.value.trim().toLowerCase();render();});
+document.getElementById("sort").addEventListener("change",function(e){state.sort=e.target.value;render();});
+[["onlyPass","onlyPass"],["onlyFav","onlyFav"]].forEach(function(pair){
+  var b=document.getElementById(pair[0]);
+  b.addEventListener("click",function(){state[pair[1]]=!state[pair[1]];
+    b.setAttribute("aria-pressed",state[pair[1]]);render();});});
+function critLabels(){var c=crit();
+  document.getElementById("critBrV").textContent="≥ "+fmt(c.br,1)+"%";
+  document.getElementById("critUsV").textContent="≥ "+fmt(c.us,2)+"%";
+  document.getElementById("critDropV").textContent="≥ "+fmt(c.drop,0)+"%";}
+["critBr","critUs","critDrop"].forEach(function(id){
+  document.getElementById(id).addEventListener("input",function(){critLabels();render();});});
+critLabels();
+
+function chartCard(a){
+  var data=state.period==="1y"?a.s:a.s.slice(6);
+  var labels=state.period==="1y"?LABELS:LABELS.slice(6);
+  var w=460,h=190,pl=26,pr=26,pt=16,pb=26;
+  var min=Math.min.apply(null,data),max=Math.max.apply(null,data),span=(max-min)||1;
+  min-=span*0.08;max+=span*0.08;
+  function X(i){return pl+i*(w-pl-pr)/(data.length-1);}
+  function Y(v){return pt+(max-v)/(max-min)*(h-pt-pb);}
+  var pts=data.map(function(v,i){return X(i).toFixed(1)+","+Y(v).toFixed(1);}).join(" ");
+  var chg=(data[data.length-1]/data[0]-1)*100;
+  var col=chg>=0?"var(--green)":"var(--red)";
+  var ticks=labels.map(function(l,i){
+    if(data.length>7&&i%2===1&&i!==data.length-1)return"";
+    return '<text x="'+X(i).toFixed(1)+'" y="'+(h-6)+'" font-size="11" fill="var(--muted)" text-anchor="middle">'+l+"</text>";}).join("");
+  return '<div class="card chart"><div class="head"><h3>'+a.t+' <span class="co">'+a.co+'</span></h3>'+
+  '<span class="mono '+cls(chg)+'">'+pct(chg)+"</span></div>"+
+  '<svg viewBox="0 0 '+w+" "+h+'" role="img" aria-label="Gráfico de preço de '+a.t+'">'+
+  '<polygon points="'+X(0)+","+(h-pb)+" "+pts+" "+X(data.length-1)+","+(h-pb)+'" fill="'+col+'" opacity="0.12"/>'+
+  '<polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linejoin="round"/>'+
+  '<circle cx="'+X(data.length-1)+'" cy="'+Y(data[data.length-1])+'" r="4" fill="'+col+'"/>'+
+  '<text x="'+pl+'" y="12" font-size="11.5" fill="var(--muted)">máx. período R$ '+fmt(Math.max.apply(null,data),2)+"</text>"+
+  '<text x="'+(w-pr)+'" y="12" font-size="11.5" fill="var(--muted)" text-anchor="end">atual R$ '+fmt(a.p,2)+"</text>"+
+  ticks+"</svg></div>";
+}
+function renderCharts(){
+  document.getElementById("charts").innerHTML=
+    ASSETS.filter(function(a){return a.s;}).map(chartCard).join("");
+  document.getElementById("per1y").setAttribute("aria-pressed",state.period==="1y");
+  document.getElementById("per6m").setAttribute("aria-pressed",state.period==="6m");
+}
+document.getElementById("per1y").addEventListener("click",function(){state.period="1y";renderCharts();});
+document.getElementById("per6m").addEventListener("click",function(){state.period="6m";renderCharts();});
+
+function sim(){
+  var v=+document.getElementById("simVal").value||0,
+      p=+document.getElementById("simPct").value||0,
+      c=+document.getElementById("simCdi").value||0;
+  var monthly=Math.pow(1+(c/100)*(p/100),1/12)-1;
+  var gross=v*monthly,net=gross*(1-0.175);
+  document.getElementById("simOut").textContent=
+    "Cupom mensal estimado: R$ "+fmt(gross,2)+" brutos · R$ "+fmt(net,2)+
+    " líquidos de IR (17,5%) — "+fmt(monthly*100,2)+"% ao mês sobre o valor aplicado.";
+}
+["simVal","simPct","simCdi"].forEach(function(id){
+  document.getElementById(id).addEventListener("input",sim);});
+render();renderCharts();sim();
+</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}</script>
+</body>
+</html>
