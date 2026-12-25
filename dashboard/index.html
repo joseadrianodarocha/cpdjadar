@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Análise com gráficos — ações e cripto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f3; --panel:#ffffff; --ink:#14201a; --muted:#5c6b62; --line:#dde5dd;
+  --green:#0e7a4f; --green-soft:#e2f2e9; --red:#c0392b; --red-soft:#fbe9e6;
+  --amber:#b7791f; --amber-soft:#faf0da; --blue:#1d5fa8; --blue-soft:#e4eef8;
+  --btc:#d97706; --shadow:0 1px 3px rgba(20,32,26,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0d130f;--panel:#16201a;--ink:#e8f0ea;--muted:#9db3a5;--line:#27362c;
+  --green:#3ecf8e;--green-soft:#173528;--red:#ff7a6b;--red-soft:#3a201c;
+  --amber:#f0b64a;--amber-soft:#372c14;--blue:#6db3f2;--blue-soft:#1a2c3f;--btc:#f5a623;
+  --shadow:none;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+main{max-width:1060px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(28px,5.5vw,44px);line-height:1.05;margin:6px 0 10px;font-weight:900;letter-spacing:-.02em}
+h2{font-size:clamp(20px,3.6vw,27px);margin:0 0 6px;font-weight:800;letter-spacing:-.01em}
+h3{font-size:17px;margin:0 0 6px;font-weight:800}
+p{line-height:1.55;margin:6px 0}
+.lead{font-size:17px;color:var(--muted);max-width:760px}
+.asof{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--muted)}
+section{margin-top:34px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:14px}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}.grid4{grid-template-columns:repeat(4,1fr)}}
+.verdict{border-top:5px solid var(--green)}
+.verdict.btc{border-top-color:var(--btc)}
+.big-months{font-size:clamp(24px,4.5vw,34px);font-weight:900;line-height:1.15;margin:8px 0}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700}
+.tag.g{background:var(--green-soft);color:var(--green)}
+.tag.r{background:var(--red-soft);color:var(--red)}
+.tag.a{background:var(--amber-soft);color:var(--amber)}
+.tag.b{background:var(--blue-soft);color:var(--blue)}
+.kpi .v{font-family:"IBM Plex Mono",monospace;font-size:clamp(20px,3.4vw,27px);font-weight:600}
+.kpi .l{color:var(--muted);font-size:13.5px;margin-top:2px;line-height:1.4}
+.up{color:var(--green)} .down{color:var(--red)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+button{font:inherit;font-weight:700;min-height:40px;padding:8px 18px;border-radius:999px;
+  border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chart{width:100%}
+.chart svg{display:block;width:100%}
+.note{color:var(--muted);font-size:13.5px;line-height:1.5}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;font-weight:700;margin:8px 0 2px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+@media(min-width:760px){.cal{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.cal .m{min-width:0;overflow-wrap:break-word;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel)}
+.cal .m b{display:block;font-size:15px}
+.cal .m span{font-size:12px;color:var(--muted);line-height:1.35;display:block;margin-top:3px}
+.cal .buy{border-color:var(--green);background:var(--green-soft)}
+.cal .buy2{border-color:var(--btc);background:var(--amber-soft)}
+.cal .both{border-color:var(--blue);background:var(--blue-soft)}
+.cal .avoid{opacity:.75}
+.rows{margin-top:10px}
+.row{display:grid;grid-template-columns:64px 1fr auto auto;gap:10px;align-items:baseline;
+  padding:8px 2px;border-bottom:1px solid var(--line);font-size:14.5px}
+.row .num{font-family:"IBM Plex Mono",monospace;font-size:13.5px;text-align:right}
+.row.head{font-weight:800;color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
+@media(max-width:520px){.row{grid-template-columns:52px 1fr auto}.row .hideS{display:none}}
+ul{line-height:1.6;padding-left:20px;margin:8px 0}
+a{color:var(--blue)}
+.sources{font-size:13.5px;line-height:1.7;color:var(--muted)}
+.disclaimer{border:1.5px dashed var(--amber);background:var(--amber-soft);border-radius:14px;padding:14px 16px;font-size:14.5px;line-height:1.55}
+</style>
+</head>
+<body>
+<main>
+  <p class="asof">FOTO DOS DADOS · 24 DE DEZEMBRO DE 2026 · IBOVESPA: FECHAMENTO DE 23/12 · BITCOIN: FECHAMENTO DE 24/12 (UTC)</p>
+  <h1>Qual é o melhor mês para comprar ações e cripto?</h1>
+  <p class="lead">Análise dos gráficos de <strong>1 ano</strong> e <strong>6 meses</strong> do Ibovespa (ações brasileiras) e do Bitcoin, cruzada com a <strong>sazonalidade histórica</strong> — como cada mês do calendário costuma se comportar. Dezembro de 2026 ainda está em aberto: os valores do mês são parciais.</p>
+
+  <section>
+    <h2>Resposta curta</h2>
+    <div class="grid grid2">
+      <div class="card verdict">
+        <span class="tag g">AÇÕES · IBOVESPA</span>
+        <div class="big-months">Dezembro e<br>maio / junho</div>
+        <p>Comprar <strong>antes</strong> dos meses historicamente fortes: a janela de 31/12 a 20/01 subiu em 9 dos últimos 10 anos (média de +3,20%), e julho é o melhor mês da década (+3,69% em média, alta em 8 de 10 anos). Maio e fevereiro são os meses fracos — é neles que o preço costuma estar descontado.</p>
+        <p><span class="tag a">AGORA</span> Estamos num dezembro de queda atípica (−6,37% no mês): desconto existe, mas a curva ainda não virou para cima.</p>
+      </div>
+      <div class="card verdict btc">
+        <span class="tag a">CRIPTO · BITCOIN</span>
+        <div class="big-months">Janeiro e<br>agosto / setembro</div>
+        <p>Fevereiro (mediana histórica de +11,1%) e outubro (+10,7%, o “Uptober”) são os meses fortes. Os fracos — agosto (−6,5%), setembro (−1,4%) e dezembro (−2,9%) — são a janela de compra antes deles.</p>
+        <p><span class="tag a">AGORA</span> O BTC caiu −44,4% em 1 ano e já recuperou +19,0% desde a mínima de dezembro: zona de aporte parcelado, não de compra pesada de uma vez.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>O retrato de hoje</h2>
+    <div class="grid grid4">
+      <div class="card kpi"><div class="v">166.987</div><div class="l">Ibovespa em 23/12/2026<br><span class="down">−6,37% em dezembro</span> · <span class="up">+3,64% no ano</span></div></div>
+      <div class="card kpi"><div class="v down">−20,1%</div><div class="l">Ibovespa abaixo da máxima de 209.067 pontos (outubro de 2026)</div></div>
+      <div class="card kpi"><div class="v">US$ 48.631</div><div class="l">Bitcoin em 24/12/2026<br><span class="down">−18,3% em dezembro</span> · <span class="down">−44,4% no ano</span></div></div>
+      <div class="card kpi"><div class="v up">+19,0%</div><div class="l">Recuperação do BTC desde a mínima de dezembro (US$ 40.864)</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Os gráficos de preço</h2>
+    <p class="note">Fechamentos mensais. Alterne o período — os dois gráficos mudam juntos.</p>
+    <div class="controls" role="group" aria-label="Período dos gráficos">
+      <button id="btn1y" aria-pressed="true">1 ano</button>
+      <button id="btn6m" aria-pressed="false">6 meses</button>
+    </div>
+    <div class="grid grid2">
+      <div class="card">
+        <h3>Ibovespa <span class="note">(pontos)</span></h3>
+        <div class="chart" id="chIbov" role="img" aria-label="Gráfico de linha do Ibovespa, fechamentos mensais"></div>
+        <p class="note" id="ibovRead"></p>
+      </div>
+      <div class="card">
+        <h3>Bitcoin <span class="note">(US$)</span></h3>
+        <div class="chart" id="chBtc" role="img" aria-label="Gráfico de linha do Bitcoin, fechamentos mensais"></div>
+        <p class="note" id="btcRead"></p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Mês a mês em 2026: quem subiu, quem caiu</h2>
+    <div class="card">
+      <div class="legend">
+        <span><span class="sw" style="background:var(--green)"></span>Ibovespa</span>
+        <span><span class="sw" style="background:var(--btc)"></span>Bitcoin</span>
+      </div>
+      <div class="chart" id="chMonthly" role="img" aria-label="Gráfico de barras com a variação mensal de Ibovespa e Bitcoin em 2026"></div>
+      <p class="note">Variação de cada mês de 2026 (dezembro parcial). O ano foi de extremos opostos: o Ibovespa teve seu melhor mês em janeiro (+12,56%) e o pior em outubro (−9,88%); o Bitcoin teve 5 meses de alta e dois tombos acima de −20% (junho e novembro).</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Sazonalidade: o calendário histórico</h2>
+    <p class="lead" style="font-size:15.5px">A lógica de “melhor mês para comprar” é simples: compra-se no mês fraco ou logo antes do mês forte, para estar posicionado quando a alta sazonal costuma vir. Os dois gráficos abaixo mostram o comportamento típico de cada mês.</p>
+    <div class="grid grid2">
+      <div class="card">
+        <h3>Ibovespa — retorno médio por mês</h3>
+        <p class="note">Últimos 10 anos (2016–2026). Julho lidera; fevereiro e maio são negativos em média.</p>
+        <div class="chart" id="chSeasIbov" role="img" aria-label="Gráfico de barras da sazonalidade mensal do Ibovespa"></div>
+        <p class="note">Julho: +3,69% em média, alta em 8 de 10 anos. Janeiro: +3,10%. Dezembro: +2,14%. Fevereiro: −1,64% (pior). Maio: −0,43%.</p>
+      </div>
+      <div class="card">
+        <h3>Bitcoin — retorno mediano por mês</h3>
+        <p class="note">2011–2025, em US$. Mediana (não média) para os anos extremos do início não distorcerem.</p>
+        <div class="chart" id="chSeasBtc" role="img" aria-label="Gráfico de barras da sazonalidade mensal do Bitcoin"></div>
+        <p class="note">Fevereiro: +11,1% de mediana (alta em 10 de 15 anos). Outubro: +10,7% (10 de 16). Agosto: −6,5% (pior). Dezembro: −2,9%.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Calendário de compra</h2>
+    <p class="note">Verde = janela de compra para ações · Laranja = janela para cripto · Azul = os dois. “Evitar comprar no topo sazonal” não significa vender — significa que historicamente ali o preço já subiu.</p>
+    <div class="cal" id="calendar"></div>
+  </section>
+
+  <section>
+    <h2>E agora, neste dezembro?</h2>
+    <div class="grid grid2">
+      <div class="card">
+        <h3>Ações — desconto sem confirmação</h3>
+        <ul>
+          <li><strong>Queda:</strong> −20,1% desde a máxima de outubro e −6,37% só em dezembro — um dezembro historicamente atípico, já que o mês costuma subir (+2,14% em média na década). Em séries mais longas o padrão também enfraqueceu: desde 2011, só 7 de 15 dezembros fecharam em alta.</li>
+          <li><strong>Curva:</strong> ainda não virou. Novembro recuperou +6,21%, mas dezembro devolveu a alta.</li>
+          <li><strong>A favor:</strong> a janela sazonal mais forte do ano (31/12–20/01, alta em 9 de 10 anos) começa agora.</li>
+          <li><strong>Leitura:</strong> pelo critério de comprar na recuperação após a queda, falta o sinal de reversão — aportes parcelados fazem mais sentido que uma compra única.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Cripto — fundo com repique, tendência ainda de baixa</h3>
+        <ul>
+          <li><strong>Queda:</strong> de US$ 97.861 (máxima de janeiro) a US$ 40.864 (mínima de dezembro) — mais da metade do valor. Em 6 meses, −17,0% pelos fechamentos mensais.</li>
+          <li><strong>Curva:</strong> repique de +19,0% desde a mínima, mas dezembro segue −18,3% e novembro foi −23,1%: a tendência de 6 meses continua de baixa.</li>
+          <li><strong>A favor:</strong> janeiro é justamente a janela sazonal de compra, antes de fevereiro.</li>
+          <li><strong>Leitura:</strong> preço descontado com volatilidade extrema (o mês variou de US$ 40,9 mil a US$ 61,4 mil). Parcelar reduz o risco de comprar antes de outro tombo.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Os números, mês a mês</h2>
+    <div class="grid grid2">
+      <div class="card">
+        <h3>Ibovespa — fechamentos de 2026</h3>
+        <div class="rows" id="tblIbov"></div>
+        <p class="note">Dezembro parcial até 23/12/2026. Base: fechamento de dez/2025 ≈ 161.121 pontos.</p>
+      </div>
+      <div class="card">
+        <h3>Bitcoin — fechamentos de 2026</h3>
+        <div class="rows" id="tblBtc"></div>
+        <p class="note">Dezembro parcial até 24/12/2026 (UTC). Base: fechamento de dez/2025 = US$ 87.508.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="disclaimer">
+      <strong>Importante:</strong> isto é análise informativa do histórico, não recomendação de investimento. Sazonalidade é tendência do passado — dezembro de 2026 mesmo está fugindo do padrão nos dois ativos. Ações de dividendos, ETFs e CDBs têm dinâmica própria (proventos, juros, fundamentos) que o calendário do índice não captura; o monitoramento de candidatas em curva ascendente após queda continua valendo nos dias úteis.
+    </div>
+    <p class="sources" style="margin-top:16px"><strong>Fontes</strong> (consultadas em 24/12/2026):
+      Ibovespa mês a mês — <a href="https://www.meusdividendos.com/indicadores/ibovespa">Meus Dividendos</a> e <a href="https://returnsview.com/stock/BVSP/">ReturnsView</a>;
+      Bitcoin mês a mês — <a href="https://finbexo.com/guides/bitcoin-price-analysis">Finbexo</a>;
+      sazonalidade do Ibovespa (10 anos) — <a href="https://seasonalityx.com/stocks/ibovespa-index-seasonality">SeasonalityX</a>;
+      sazonalidade do Bitcoin (2011–2025) — <a href="https://kryptoliczby.com/en/sezonowosc-bitcoina/">KryptoLiczby</a>;
+      dezembro do Ibovespa em perspectiva — <a href="https://www.ativovirtual.com.br/avnews/artigos/ibovespa-pior-dezembro-desde-2000-o-que-muda">AVNews / Elos Ayta</a>.
+      Foto fixa desta data: os números não se atualizam sozinhos ao abrir a página.
+    </p>
+  </section>
+</main>
+
+<script>
+var MONTHS=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+var LABELS=["dez/25","jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez*"];
+var IBOV=[161121,181364,188787,187462,187318,173787,172024,177999,177419,186340,167922,178348,166987];
+var BTC=[87508,78621,66996,68233,76304,73580,58559,62814,78549,83554,77435,59536,48631];
+var SEAS_IBOV=[3.10,-1.64,0.13,1.68,-0.43,1.50,3.69,1.26,0.29,1.96,2.26,2.14];
+var SEAS_BTC=[0.7,11.1,-1.8,8.1,3.4,2.1,8.3,-6.5,-1.4,10.7,7.7,-2.9];
+var period="1y";
+
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+function fmtPct(v){return (v>0?"+":"") + v.toFixed(2).replace(".",",") + "%";}
+function fmtInt(v){return Math.round(v).toLocaleString("pt-BR");}
+function esc(s){return s;}
+
+function lineChart(el,data,labels,color,fmt){
+  var W=Math.max(el.clientWidth,280), H=280, P={l:8,r:8,t:26,b:30};
+  var min=Math.min.apply(null,data), max=Math.max.apply(null,data);
+  var pad=(max-min)*0.12||1; min-=pad; max+=pad;
+  function X(i){return P.l+(W-P.l-P.r)*i/(data.length-1);}
+  function Y(v){return P.t+(H-P.t-P.b)*(1-(v-min)/(max-min));}
+  var pts=data.map(function(v,i){return X(i).toFixed(1)+","+Y(v).toFixed(1);}).join(" ");
+  var area="M"+X(0)+","+Y(data[0])+" "+data.map(function(v,i){return "L"+X(i).toFixed(1)+","+Y(v).toFixed(1);}).join(" ")+" L"+X(data.length-1)+","+(H-P.b)+" L"+X(0)+","+(H-P.b)+" Z";
+  var iMax=data.indexOf(Math.max.apply(null,data)), iMin=data.indexOf(Math.min.apply(null,data));
+  var s='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" font-family="IBM Plex Mono,monospace">';
+  [0.25,0.5,0.75].forEach(function(f){
+    var y=P.t+(H-P.t-P.b)*f;
+    s+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+y+'" y2="'+y+'" stroke="'+css("--line")+'" stroke-width="1"/>';
+  });
+  s+='<path d="'+area+'" fill="'+color+'" opacity="0.13"/>';
+  s+='<polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+  data.forEach(function(v,i){
+    s+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3" fill="'+color+'"><title>'+labels[i]+": "+fmt(v)+'</title></circle>';
+  });
+  function tag(i,dy,anchor){
+    return '<text x="'+X(i)+'" y="'+(Y(data[i])+dy)+'" font-size="12" font-weight="600" fill="'+css("--ink")+'" text-anchor="'+anchor+'">'+fmt(data[i])+'</text>';
+  }
+  s+=tag(iMax,-10, iMax===0?"start":(iMax===data.length-1?"end":"middle"));
+  if(iMin!==iMax) s+=tag(iMin,18, iMin===0?"start":(iMin===data.length-1?"end":"middle"));
+  if(data.length-1!==iMax && data.length-1!==iMin) s+=tag(data.length-1,-10,"end");
+  var step = W<420?2:1;
+  labels.forEach(function(l,i){
+    if(i%step!==0 && i!==labels.length-1) return;
+    var anch=i===0?"start":(i===labels.length-1?"end":"middle");s+='<text x="'+X(i)+'" y="'+(H-8)+'" font-size="11.5" fill="'+css("--muted")+'" text-anchor="'+anch+'">'+l+'</text>';
+  });
+  s+='</svg>';
+  el.innerHTML=s;
+}
+
+function barChart(el,series,labels,colors,fmtVal){
+  // series: array of arrays (1 or 2), values in %
+  var W=Math.max(el.clientWidth,280), H=300, P={l:8,r:8,t:24,b:30};
+  var all=[]; series.forEach(function(a){all=all.concat(a);});
+  var min=Math.min(0,Math.min.apply(null,all)), max=Math.max(0,Math.max.apply(null,all));
+  var pad=(max-min)*0.15||1; min-=pad*0.6; max+=pad;
+  function Y(v){return P.t+(H-P.t-P.b)*(1-(v-min)/(max-min));}
+  var n=labels.length, slot=(W-P.l-P.r)/n, bw=Math.min(26,(slot*0.78)/series.length);
+  var s='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" font-family="IBM Plex Mono,monospace">';
+  s+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="'+css("--muted")+'" stroke-width="1.2"/>';
+  series.forEach(function(arr,si){
+    arr.forEach(function(v,i){
+      var cx=P.l+slot*i+slot/2, x=cx-(bw*series.length)/2+si*bw;
+      var y1=Y(Math.max(v,0)), y2=Y(Math.min(v,0));
+      var col = series.length>1 ? colors[si] : (v>=0?colors[0]:css("--red"));
+      s+='<rect x="'+x.toFixed(1)+'" y="'+y1.toFixed(1)+'" width="'+(bw-2)+'" height="'+Math.max(y2-y1,1.5).toFixed(1)+'" rx="3" fill="'+col+'"><title>'+labels[i]+": "+fmtPct(v)+'</title></rect>';
+      if(series.length===1){
+        var ty = v>=0 ? y1-5 : y2+14;
+        s+='<text x="'+cx+'" y="'+ty+'" font-size="11" font-weight="600" fill="'+css("--ink")+'" text-anchor="middle">'+fmtVal(v)+'</text>';
+      }
+    });
+  });
+  labels.forEach(function(l,i){
+    var cx=P.l+slot*i+slot/2;
+    s+='<text x="'+cx+'" y="'+(H-8)+'" font-size="11.5" fill="'+css("--muted")+'" text-anchor="middle">'+l+'</text>';
+  });
+  s+='</svg>';
+  el.innerHTML=s;
+}
+
+function monthlyReturns(data){
+  var out=[]; for(var i=1;i<data.length;i++) out.push((data[i]/data[i-1]-1)*100); return out;
+}
+
+function renderPrices(){
+  var cut = period==="1y" ? 0 : 6; // 6m: de jun/26 a dez/26
+  var ib=IBOV.slice(cut), bt=BTC.slice(cut), lb=LABELS.slice(cut);
+  lineChart(document.getElementById("chIbov"),ib,lb,css("--green"),fmtInt);
+  lineChart(document.getElementById("chBtc"),bt,lb,css("--btc"),function(v){return "US$ "+fmtInt(v);});
+  var ibCh=(ib[ib.length-1]/ib[0]-1)*100, btCh=(bt[bt.length-1]/bt[0]-1)*100;
+  document.getElementById("ibovRead").innerHTML =
+    (period==="1y" ? "De dez/2025 a dez/2026 (parcial): <strong class='"+(ibCh>=0?"up":"down")+"'>"+fmtPct(ibCh)+"</strong>. Alta forte em janeiro, topo de fechamento em fevereiro (188.787) e dois tombos: maio e outubro."
+                    : "De jun/2026 a dez/2026 (parcial): <strong class='down'>"+fmtPct(ibCh)+"</strong>. Recuperação até setembro (186.340), tombo em outubro, repique em novembro e nova queda em dezembro — sem curva ascendente confirmada.");
+  document.getElementById("btcRead").innerHTML =
+    (period==="1y" ? "De dez/2025 a dez/2026 (parcial): <strong class='down'>"+fmtPct(btCh)+"</strong>. Queda quase contínua, com respiros em abril e agosto; novembro e junho foram os piores meses do ano, e dezembro fechou em forte queda."
+                    : "De jun/2026 a dez/2026 (parcial): <strong class='down'>"+fmtPct(btCh)+"</strong>. Rali de julho a setembro (US$ 58,6 mil → US$ 83,6 mil) totalmente devolvido entre outubro e dezembro.");
+}
+
+function renderAll(){
+  renderPrices();
+  barChart(document.getElementById("chMonthly"),
+    [monthlyReturns(IBOV),monthlyReturns(BTC)], MONTHS,
+    [css("--green"),css("--btc")], null);
+  barChart(document.getElementById("chSeasIbov"),[SEAS_IBOV],MONTHS,[css("--green")],
+    function(v){return (v>0?"+":"")+v.toFixed(1).replace(".",",");});
+  barChart(document.getElementById("chSeasBtc"),[SEAS_BTC],MONTHS,[css("--btc")],
+    function(v){return (v>0?"+":"")+v.toFixed(0);});
+}
+
+function setPeriod(p){
+  period=p;
+  document.getElementById("btn1y").setAttribute("aria-pressed", p==="1y"?"true":"false");
+  document.getElementById("btn6m").setAttribute("aria-pressed", p==="6m"?"true":"false");
+  renderPrices();
+}
+document.getElementById("btn1y").addEventListener("click",function(){setPeriod("1y");});
+document.getElementById("btn6m").addEventListener("click",function(){setPeriod("6m");});
+
+var CAL=[
+ ["Janeiro","both","Cripto: comprar antes de fevereiro. Ações: janela 31/12–20/01 historicamente forte."],
+ ["Fevereiro","avoid","Mês forte do BTC (+11,1% mediana) e fraco do Ibovespa (−1,64% média)."],
+ ["Março","avoid","Neutro nos dois; mediana do BTC negativa (−1,8%)."],
+ ["Abril","avoid","Mês bom nos dois historicamente — preço já tende a estar alto."],
+ ["Maio","buy","Ações: mês fraco (−0,43% média; −7,22% em 2026). Janela de compra."],
+ ["Junho","buy","Ações: comprar antes de julho, o melhor mês da década."],
+ ["Julho","avoid","Melhor mês do Ibovespa (+3,69% média). Evitar comprar no topo sazonal."],
+ ["Agosto","buy2","Cripto: pior mês do BTC (−6,5% mediana). Janela de compra."],
+ ["Setembro","buy2","Cripto: mês fraco (−1,4%), logo antes do “Uptober”."],
+ ["Outubro","avoid","“Uptober”: +10,7% de mediana no BTC. Em 2026, porém, caiu nos dois."],
+ ["Novembro","avoid","Mês historicamente bom nos dois — e o pior de 2026 para o BTC (−23,1%)."],
+ ["Dezembro","buy","Ações: comprar para a janela de fim de ano. Cripto: mês fraco (−2,9%)."]
+];
+document.getElementById("calendar").innerHTML = CAL.map(function(c){
+  return '<div class="m '+c[1]+'"><b>'+c[0]+'</b><span>'+c[2]+'</span></div>';
+}).join("");
+
+function table(el,data,fmt){
+  var rets=monthlyReturns(data);
+  var h='<div class="row head"><span>Mês</span><span class="hideS">Fechamento</span><span class="num">Fech.</span><span class="num">Var.</span></div>';
+  // simpler: month | close | var
+  h='<div class="row head" style="grid-template-columns:64px 1fr auto"><span>Mês</span><span>Fechamento</span><span class="num">Variação</span></div>';
+  for(var i=1;i<data.length;i++){
+    var r=rets[i-1];
+    h+='<div class="row" style="grid-template-columns:64px 1fr auto"><span>'+MONTHS[i-1]+(i===data.length-1?"*":"")+'</span>'
+      +'<span class="num" style="text-align:left">'+fmt(data[i])+'</span>'
+      +'<span class="num '+(r>=0?"up":"down")+'">'+fmtPct(r)+'</span></div>';
+  }
+  el.innerHTML=h;
+}
+table(document.getElementById("tblIbov"),IBOV,function(v){return fmtInt(v)+" pts";});
+table(document.getElementById("tblBtc"),BTC,function(v){return "US$ "+fmtInt(v);});
+
+renderAll();
+var rz; window.addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(renderAll,180);});
+if(window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",renderAll);
+</script>
+</body>
+</html>
