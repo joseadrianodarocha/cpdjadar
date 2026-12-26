@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Plano da Casa Inteligente — Home Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f0;--card:#fff;--ink:#14201c;--mut:#5a6b64;--line:#d8e0db;--teal:#0b6e5d;--teal2:#083f36;--amber:#e8a33d;--amberbg:#fdf3e0;--red:#b3402e;--redbg:#fdecea;--chip:#e3ede8}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1512;--card:#16211c;--ink:#e8f0ec;--mut:#9db3a8;--line:#26362e;--teal:#3ec9a7;--teal2:#0e2e27;--amber:#f0b45a;--amberbg:#2a2113;--red:#ff9a86;--redbg:#2c1a16;--chip:#1d2d25}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,summary{min-height:2.25rem}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 64px}
+.hero{background:linear-gradient(150deg,var(--teal2),#0b6e5d 70%);color:#eafff6;border-radius:0 0 26px 26px;padding:34px 22px 26px;margin:0 -16px 22px}
+.hero .k{font:700 12px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#9fe8cf}
+.hero h1{font-size:clamp(28px,6vw,44px);line-height:1.08;margin:10px 0}
+.hero p{margin:0;max-width:640px;color:#d6f3e8}
+.hero .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.hero .nums div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px}
+.hero .nums b{display:block;font-size:clamp(16px,4vw,24px)}
+.hero .nums span{font-size:12px;color:#c9ecdd}
+nav.toc{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+nav.toc a{color:var(--teal);background:var(--chip);text-decoration:none;font-weight:700;font-size:14px;padding:9px 13px;border-radius:999px;min-height:36px;display:inline-flex;align-items:center}
+h2{font-size:clamp(22px,5vw,30px);margin:38px 0 6px;line-height:1.15}
+h3{margin:18px 0 6px;font-size:18px}
+.sub{color:var(--mut);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}
+.phase{display:flex;gap:14px}
+.phase .n{flex:0 0 46px;height:46px;border-radius:14px;background:var(--teal);color:#fff;display:grid;place-items:center;font:700 20px "IBM Plex Mono",monospace}
+.phase h3{margin:2px 0 4px}.phase p{margin:4px 0}
+.tag{display:inline-block;background:var(--chip);color:var(--teal);font:700 12px "IBM Plex Mono",monospace;padding:3px 9px;border-radius:999px;margin:2px 2px 2px 0}
+.tag.amber{background:var(--amberbg);color:var(--amber)}
+ul{margin:8px 0;padding-left:20px}li{margin:5px 0}
+ol{margin:8px 0;padding-left:22px}
+.arch{display:grid;gap:10px;text-align:center}
+.arch .box{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px}
+.arch .box.core{border-color:var(--teal);background:var(--chip)}
+.arch .row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.arch b{display:block}.arch small{color:var(--mut)}
+.arch .arrow{color:var(--teal);font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.price{font:700 15px "IBM Plex Mono",monospace;white-space:nowrap}
+.rec{color:var(--teal);font-weight:800}
+.warn{background:var(--amberbg);border-radius:14px;padding:14px 16px;margin:12px 0}
+.warn b{color:var(--amber)}
+.danger{background:var(--redbg);border-radius:14px;padding:14px 16px;margin:12px 0}
+.danger b{color:var(--red)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid .card{margin:0}
+.auto .when{font:700 12px "IBM Plex Mono",monospace;color:var(--teal);text-transform:uppercase;letter-spacing:.08em}
+.auto h3{margin:4px 0}
+.calc label{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.calc input{width:22px;height:22px;accent-color:var(--teal);flex:0 0 auto;margin-top:2px}
+.calc .grow{flex:1}.calc small{color:var(--mut);display:block}
+.total{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--teal2);color:#eafff6;border-radius:16px;padding:18px;margin-top:16px;flex-wrap:wrap}
+.total b{font-size:clamp(24px,6vw,34px);font-family:"IBM Plex Mono",monospace}
+.total span{color:#bfe9d9;font-size:14px}
+select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin:6px 0 12px}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--teal);flex:0 0 auto;margin-top:2px}
+.check label.done span{color:var(--mut);text-decoration:line-through}
+.bar{height:10px;background:var(--chip);border-radius:99px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+a{color:var(--teal)}
+.src{font-size:14px;color:var(--mut)}
+.src li{margin:7px 0;word-break:break-word}
+.foot{color:var(--mut);font-size:14px;margin-top:34px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}.arch .row{grid-template-columns:1fr}.hero .nums{grid-template-columns:1fr 1fr 1fr;gap:7px}.phase{gap:10px}
+table,thead,tbody,tr,td{display:block}thead{display:none}tr{border-bottom:1px solid var(--line);padding:8px 0}td{border:0;padding:3px 0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div class="k">Plano completo · 26 de dezembro de 2026</div>
+  <h1>Sua casa, um único aplicativo — e o cérebro é seu.</h1>
+  <p>Home Assistant rodando num computadorzinho dentro de casa, comandando luzes Philips Hue, o aspirador robô e tudo que vier depois. A Alexa vira a voz da casa; o controle de verdade fica local, sem depender da nuvem de fabricante nenhum.</p>
+  <div class="nums">
+    <div><b>R$ 1.499</b><span>mínimo para começar (PC antigo + robô econômico)</span></div>
+    <div><b>R$ 3.216–3.716</b><span>recomendado: mini PC + Roborock Q10VF+</span></div>
+    <div><b>1 app</b><span>Home Assistant no celular, Alexa por voz</span></div>
+  </div>
+</header>
+
+<nav class="toc">
+  <a href="#principio">O princípio</a><a href="#fases">Fases 0–5</a><a href="#cerebro">O cérebro</a>
+  <a href="#automacoes">Automações</a><a href="#orcamento">Orçamento</a><a href="#riscos">Riscos</a><a href="#checklist">Checklist</a>
+</nav>
+
+<section id="principio">
+<h2>O princípio: um app, controle local, Alexa como voz</h2>
+<p class="sub">Hoje cada marca quer o seu aplicativo. O plano inverte isso: o Home Assistant é a central única, e os apps das marcas só servem para a configuração inicial de cada aparelho.</p>
+<div class="arch">
+  <div class="row">
+    <div class="box"><b>📱 App Home Assistant</b><small>painel único no celular, desenhado por você</small></div>
+    <div class="box"><b>🔊 Alexa</b><small>comandos de voz e rotinas faladas</small></div>
+    <div class="box"><b>🔐 Tailscale</b><small>acesso de fora, sem abrir portas no roteador</small></div>
+  </div>
+  <div class="arrow">▼ tudo conversa com ▼</div>
+  <div class="box core"><b>🧠 Home Assistant — o cérebro, dentro da sua casa</b><small>roda local: se a internet cair, luzes, sensores e automações continuam funcionando</small></div>
+  <div class="arrow">▼ comanda ▼</div>
+  <div class="row">
+    <div class="box"><b>💡 Philips Hue</b><small>via bridge, integração local</small></div>
+    <div class="box"><b>🤖 Roborock Q10VF+</b><small>limpeza por cômodo</small></div>
+    <div class="box"><b>📡 Sensores e tomadas</b><small>Zigbee / Matter, fases futuras</small></div>
+  </div>
+</div>
+</section>
+
+<section id="fases">
+<h2>As fases, em ordem</h2>
+<p class="sub">Cada fase entrega valor sozinha. Você pode parar em qualquer uma — nada fica pela metade.</p>
+
+<div class="card phase"><div class="n">0</div><div>
+<h3>O que você já tem <span class="tag">R$ 0</span></h3>
+<p>Alexa em casa, conta e luzes Philips Hue, rede Tailscale conectada — e os gatos, que entram no planejamento das rotinas de limpeza.</p>
+<ul><li><b>Alexa</b> — continua sendo a voz; não precisa trocar nada.</li>
+<li><b>Philips Hue</b> — as luzes entram no Home Assistant pela bridge, sem trocar lâmpada.</li>
+<li><b>Tailscale</b> — já resolve o acesso remoto seguro; dispensa abrir portas e dispensa assinatura para isso.</li></ul>
+</div></div>
+
+<div class="card phase"><div class="n">1</div><div>
+<h3>O cérebro da casa <span class="tag">R$ 0 a R$ 1.400</span></h3>
+<p>Um computador pequeno, ligado 24h, rodando o Home Assistant OS. A comparação completa está <a href="#cerebro">logo abaixo</a> — resumo: <b>mini PC Intel N100</b> é o melhor custo-benefício no Brasil hoje; PC antigo parado em casa sai de graça para testar.</p>
+<ul>
+<li>Instalação: gravar o Home Assistant OS num SSD/pendrive, ligar no cabo de rede, abrir <span class="price">homeassistant.local:8123</span> e criar sua conta. Cerca de 30–60 min.</li>
+<li><b>Backup desde o dia 1:</b> backup automático diário no próprio aparelho + cópia semanal para fora (Google Drive ou o seu repositório). Se o hardware morrer, você restaura tudo em outro em minutos.</li>
+<li><b>Acesso remoto:</b> Tailscale no aparelho e no celular — você abre o app de qualquer lugar como se estivesse em casa, sem expor nada à internet.</li>
+<li><b>App único:</b> aplicativo oficial do Home Assistant (Android/iOS), com painel por cômodo: luzes, robô, sensores e botões de cena.</li>
+</ul>
+</div></div>
+
+<div class="card phase"><div class="n">2</div><div>
+<h3>Luzes Philips Hue <span class="tag">R$ 0</span></h3>
+<p>O Home Assistant descobre a bridge Hue na rede e importa lâmpadas, cômodos e cenas — integração <b>local</b>, resposta instantânea, funciona sem internet.</p>
+<ul>
+<li>Cenas suas: “Cinema”, “Leitura”, “Boa noite” (apaga tudo menos um caminho de luz fraca).</li>
+<li>Transições suaves: acordar com a luz subindo aos poucos, em vez de acender de uma vez.</li>
+<li>As cenas do app Hue continuam existindo; quem manda passa a ser o Home Assistant.</li>
+</ul>
+</div></div>
+
+<div class="card phase"><div class="n">3</div><div>
+<h3>Aspirador robô Roborock Q10VF+ <span class="tag">R$ 2.316,57</span></h3>
+<p>O modelo já monitorado: <b>R$ 2.316,57 no Pix na KaBuM (Fast Shop) em 26/12/2026</b>, base de autoesvaziamento, 10.000 Pa, LiDAR, pano que sobe no tapete e antiemaranhamento de pelos. Alternativa econômica: <b>Q10VF por R$ 1.499</b>, o mesmo robô sem a base automática. <b>Atenção: a oferta do Q10VF+ é 110V</b> — confirme a voltagem da sua casa antes de fechar.</p>
+<ul>
+<li><b>Rotinas por cômodo:</b> cozinha todo dia após o almoço; quartos 2× por semana; casa toda quando você sair.</li>
+<li><b>Com gatos:</b> zonas proibidas em volta de potes de comida/água e caixa de areia; limpeza programada para quando eles costumam estar longe; aviso no celular se o robô travar.</li>
+<li><b>Na Alexa:</b> “Alexa, manda o robô limpar a cozinha” — via skill da Roborock ou pelo Home Assistant (Fase 4).</li>
+</ul>
+<div class="warn"><b>⚠️ Ponto de atenção honesto:</b> a linha Q10 usa um protocolo novo (B01 Q10). A documentação oficial do Home Assistant diz que a compatibilidade da série Q varia e modelos novos podem ter suporte parcial via Matter; já existe uma integração estendida da comunidade com suporte ao protocolo Q10. Na prática: o robô funciona garantido no app Roborock e na Alexa desde o dia 1, e a integração completa no Home Assistant pode exigir essa integração da comunidade. Vale confirmar o comportamento na primeira semana, dentro do prazo de troca.</div>
+</div></div>
+
+<div class="card phase"><div class="n">4</div><div>
+<h3>Alexa como voz da casa <span class="tag">R$ 0 ou US$ 65/ano</span></h3>
+<p>Dois caminhos para a Alexa enxergar tudo que está no Home Assistant:</p>
+<table>
+<tr><th>Caminho</th><th>Custo</th><th>Esforço</th></tr>
+<tr><td><b>Home Assistant Link</b> (antes “Cloud”, da Nabu Casa) — conecta em poucos cliques, ainda traz backup externo e voz processada na nuvem. 31 dias grátis, sem cartão.</td><td class="price">US$ 6,50/mês<br>ou US$ 65/ano</td><td>Baixo: ativar, escolher o que expor, vincular na Alexa.</td></tr>
+<tr><td><b>Skill manual gratuita</b> — você cria sua própria skill na Amazon com uma função Lambda na AWS.</td><td class="price">R$ 0</td><td>Alto: conta de desenvolvedor Amazon + AWS + endereço HTTPS público com certificado. É o caminho “criar algo próprio” ao pé da letra — e eu posso montar com você.</td></tr>
+</table>
+<p>Minha sugestão: comece pelo teste grátis do Link para sentir a casa respondendo por voz; se a assinatura incomodar, migramos para a skill manual com calma. Exponha só o que faz sentido por voz (luzes, cenas, robô, ar-condicionado) — fechadura, por exemplo, nunca por voz sem PIN.</p>
+</div></div>
+
+<div class="card phase"><div class="n">5</div><div>
+<h3>Expansões, em ordem de retorno <span class="tag">a partir de ~R$ 940</span></h3>
+<p>Preços brasileiros conferidos em dezembro de 2026 (fontes no fim da página). Prioridade pensada para a sua casa:</p>
+<table>
+<tr><th>Item</th><th>Para quê</th><th>Preço ref.</th></tr>
+<tr><td><b>Coordenador Zigbee</b> (Sonoff Dongle Max, via rede/USB)</td><td>É a “antena” que deixa o Home Assistant falar com sensores Zigbee sem hub de marca. Só vale quando o primeiro sensor entrar — aí vale muito.</td><td class="price">R$ 335,66</td></tr>
+<tr><td><b>Sensor de movimento</b> Sonoff SNZB-03P (Zigbee)</td><td>Luz de corredor/banheiro por presença, só à noite e com luz fraca.</td><td class="price">R$ 72,90</td></tr>
+<tr><td><b>Sensor de porta</b> Sonoff SNZB-04P (Zigbee)</td><td>Alerta “porta aberta” no celular; pausar o robô se a porta da rua abrir.</td><td class="price">R$ 74,85</td></tr>
+<tr><td><b>Presença por radar</b> Sonoff SNZB-06P</td><td>Detecta pessoa parada (sofá, escritório) — movimento comum não detecta.</td><td class="price">R$ 94,39*</td></tr>
+<tr><td><b>Tomada com medição</b> Tapo P110 (Wi-Fi)</td><td>Medir consumo de geladeira, ar-condicionado, TV; desligar stand-by.</td><td class="price">R$ 56,05</td></tr>
+<tr><td><b>Controle IR</b> Broadlink RM4 mini</td><td>Comanda seu <b>EOS Slim 12.000 BTUs</b> portátil pelo Home Assistant e pela Alexa: ligar 20 min antes de chegar, desligar ao sair.</td><td class="price">R$ 121,94–196,09</td></tr>
+<tr><td><b>Sensor de clima</b> Sonoff SNZB-02D</td><td>Temperatura/umidade por cômodo; gatilho para o ar-condicionado.</td><td class="price">R$ 59,90</td></tr>
+<tr><td><b>Câmera</b> Tapo C200</td><td>Olho nos gatos e na porta; gravação local em cartão, sem mensalidade.</td><td class="price">R$ 189,56</td></tr>
+<tr><td><b>Fechadura eletrônica</b> (ex.: Yale Lia Zigbee)</td><td>Última da lista: exige conferir compatibilidade com Home Assistant e instalação. Referência encontrada fora de estoque — tratar como estimativa.</td><td class="price">~R$ 999,90*</td></tr>
+</table>
+<p><b>Protocolos, sem complicar:</b> <b>Zigbee</b> é o cavalo de batalha dos sensores (barato, bateria que dura anos, rede em malha). <b>Matter/Thread</b> é o padrão novo e promissor — compre quando o preço empatar, não pague prêmio por ele hoje (um sensor Aqara P2 Matter custa R$ 225,66 contra R$ 72,90 do Sonoff Zigbee equivalente). <b>Wi-Fi</b> só para tomadas e câmeras, que ficam na tomada. Regra de compra: se não integra localmente com o Home Assistant, não entra.</p>
+</div></div>
+</section>
+
+<section id="cerebro">
+<h2>Fase 1 em detalhe: qual cérebro comprar</h2>
+<p class="sub">Preços de dezembro de 2026. O Raspberry Pi, que era a recomendação óbvia, encareceu muito em 2026 (a placa de 8 GB subiu de US$ 80 para US$ 175 lá fora) — no Brasil isso virou preço de mini PC, sem as vantagens dele.</p>
+<div class="card">
+<table>
+<tr><th>Opção</th><th>Preço no Brasil</th><th>Veredito</th></tr>
+<tr><td><b>Mini PC Intel N100</b> (8 GB + SSD 256 GB)</td><td class="price">R$ 900–1.400<br><small>estimativa de mercado 2026</small></td><td class="rec">★ Recomendado.</td></tr>
+<tr><td><b>PC/notebook antigo</b> parado em casa</td><td class="price">R$ 0</td><td>Perfeito para testar por algumas semanas antes de gastar. Consumo maior que o mini PC.</td></tr>
+<tr><td><b>Raspberry Pi 5 8 GB</b> + fonte + cartão (RoboCore, 26/12)</td><td class="price">R$ 2.707,11</td><td>Não vale mais: custa o dobro do mini PC, é mais lento e cartão SD é o ponto fraco clássico (corrompe). Só se você já tiver um.</td></tr>
+<tr><td><b>Home Assistant Green</b> (oficial, pronto)</td><td class="price">US$ 199 lá fora</td><td>Ótimo aparelho, mas sem venda oficial encontrada no Brasil: importar soma frete e imposto e perde a garantia local. Se aparecer em loja brasileira com nota, reavaliamos.</td></tr>
+</table>
+<p>Por que o mini PC ganha: SSD de verdade (backup e histórico sem medo), fôlego para câmeras e automações futuras, consumo baixo (~6–12 W, poucos reais por mês) e reposição fácil em qualquer loja brasileira. Se um dia quiser, ele ainda roda outras coisas suas ao lado do Home Assistant.</p>
+<h3>Instalação resumida (mini PC)</h3>
+<ol>
+<li>Gravar a imagem do Home Assistant OS no SSD (ou instalar via pendrive de boot).</li>
+<li>Ligar o mini PC <b>no cabo de rede</b> perto do roteador — cérebro da casa não fica no Wi-Fi.</li>
+<li>Reservar um IP fixo para ele no roteador.</li>
+<li>Abrir <span class="price">homeassistant.local:8123</span>, criar sua conta, deixar ele descobrir a bridge Hue.</li>
+<li>Instalar o app no celular, ativar backup automático e o Tailscale.</li>
+<li>Montar o painel por cômodo e as 3 primeiras cenas. Pronto: a casa já responde num app só.</li>
+</ol>
+</div>
+</section>
+
+<section id="automacoes">
+<h2>Automações prontas para o dia 1</h2>
+<p class="sub">Exemplos concretos, montáveis na interface visual do Home Assistant — sem código. Eu preparo cada uma com você.</p>
+<div class="grid">
+<div class="card auto"><div class="when">Ao sair de casa</div><h3>“Sair”</h3><p>Celular saiu da zona de casa (ou comando de voz): apaga as luzes, desliga o ar-condicionado e manda o Q10VF+ limpar a casa toda — com os gatos livres e os potes protegidos por zona proibida.</p></div>
+<div class="card auto"><div class="when">Ao chegar</div><h3>“Cheguei”</h3><p>Entrada acende em luz quente; se estiver calor (sensor de clima), o EOS Slim liga 20 min antes da sua chegada prevista. Robô volta para a base se estiver limpando.</p></div>
+<div class="card auto"><div class="when">Toda noite</div><h3>“Boa noite, Alexa”</h3><p>Apaga tudo, deixa só um caminho de luz bem fraca até o banheiro, confere se a porta está fechada (sensor) e avisa por voz se algo ficou aberto.</p></div>
+<div class="card auto"><div class="when">Programada</div><h3>Limpeza por cômodo</h3><p>Cozinha todo dia às 14h, quartos seg/qui, banheiros com pano no sábado. Se você estiver em casa, ele limpa só os cômodos vazios — ou espera você sair.</p></div>
+<div class="card auto"><div class="when">Por presença</div><h3>Luz que acompanha</h3><p>Corredor e banheiro acendem sozinhos à noite em 20% de brilho e apagam após 2 min sem presença. De dia, com luz natural, não acendem.</p></div>
+<div class="card auto"><div class="when">Alerta</div><h3>Porta e gatos</h3><p>Porta da rua aberta por mais de 3 min → aviso no celular. Robô travado ou caixa de pó cheia → aviso. Câmera detectou movimento com a casa vazia → foto no celular.</p></div>
+</div>
+</section>
+
+<section id="orcamento">
+<h2>Orçamento: monte o seu</h2>
+<p class="sub">Escolha o cérebro e o robô, marque as expansões — o total atualiza na hora. Valores de referência de 26/12/2026; itens com * são estimativas ou importação.</p>
+<div class="card calc">
+<label for="brain"><b>Cérebro (Fase 1)</b></label>
+<select id="brain">
+<option value="0">PC antigo que já tenho — R$ 0</option>
+<option value="1150" selected>Mini PC Intel N100 — ~R$ 1.150 (faixa R$ 900–1.400)*</option>
+<option value="2707.11">Raspberry Pi 5 8 GB completo — R$ 2.707,11</option>
+</select>
+<label for="robot"><b>Aspirador robô (Fase 3)</b></label>
+<select id="robot">
+<option value="0">Depois — R$ 0 agora</option>
+<option value="1499">Roborock Q10VF (sem base automática) — R$ 1.499</option>
+<option value="2316.57" selected>Roborock Q10VF+ (base de autoesvaziamento, 110V) — R$ 2.316,57</option>
+</select>
+<b>Expansões (Fase 5)</b>
+<label><input type="checkbox" class="exp" value="335.66" checked><span class="grow">Coordenador Zigbee Sonoff Dongle Max<small>necessário para os sensores Zigbee abaixo</small></span><span class="price">R$ 335,66</span></label>
+<label><input type="checkbox" class="exp" value="145.80" checked><span class="grow">2× sensor de movimento SNZB-03P<small>corredor e banheiro</small></span><span class="price">R$ 145,80</span></label>
+<label><input type="checkbox" class="exp" value="149.70" checked><span class="grow">2× sensor de porta SNZB-04P<small>porta da rua e janela principal</small></span><span class="price">R$ 149,70</span></label>
+<label><input type="checkbox" class="exp" value="112.10"><span class="grow">2× tomada com medição Tapo P110<small>geladeira e ar-condicionado</small></span><span class="price">R$ 112,10</span></label>
+<label><input type="checkbox" class="exp" value="196.09" checked><span class="grow">Controle IR Broadlink RM4 mini<small>comanda o EOS Slim 12.000 BTUs</small></span><span class="price">R$ 196,09</span></label>
+<label><input type="checkbox" class="exp" value="59.90"><span class="grow">Sensor de clima SNZB-02D<small>temperatura e umidade da sala/quarto</small></span><span class="price">R$ 59,90</span></label>
+<label><input type="checkbox" class="exp" value="189.56"><span class="grow">Câmera Tapo C200<small>sala — olho nos gatos</small></span><span class="price">R$ 189,56</span></label>
+<label><input type="checkbox" class="exp" value="999.90"><span class="grow">Fechadura eletrônica Zigbee*<small>estimativa; conferir compatibilidade e instalação</small></span><span class="price">~R$ 999,90</span></label>
+<div class="total"><div><span>Total do plano montado</span><br><small style="color:#bfe9d9">Alexa: R$ 0 (skill manual) ou US$ 65/ano (Link) — fora do total</small></div><b id="total">R$ 0</b></div>
+<p class="src">Resumo por fase: <b>Fase 0–2: R$ 0</b> além do cérebro · <b>Fase 1:</b> R$ 0 (PC antigo) a ~R$ 1.400 (mini PC) · <b>Fase 3:</b> R$ 1.499 ou R$ 2.316,57 · <b>Fase 4:</b> R$ 0 ou US$ 65/ano · <b>Fase 5:</b> kit inicial ~R$ 940, completo ~R$ 2.190. <b>Mínimo para a casa funcionando num app só: R$ 1.499. Recomendado: R$ 3.216–3.716.</b></p>
+</div>
+</section>
+
+<section id="riscos">
+<h2>Riscos e cuidados</h2>
+<div class="grid">
+<div class="card"><h3>⚡ Voltagem 110/220V</h3><p>A oferta do Q10VF+ é <b>110V</b>. Confira a tensão da sua casa e da tomada onde a base vai ficar antes de comprar — robô e base não são bivolt nessa oferta. O mesmo cuidado vale para tomadas inteligentes e o mini PC importado.</p></div>
+<div class="card"><h3>🧾 Garantia oficial</h3><p>Roborock, Hue e mini PC: compre em loja brasileira com nota fiscal. Importado de marketplace (como os Xiaomi S20+/X20+) quebra duas coisas: garantia e, às vezes, a integração por região. Para o cérebro da casa, isso é inaceitável.</p></div>
+<div class="card"><h3>📶 Rede Wi-Fi</h3><p>Cérebro e bridge Hue <b>no cabo</b>. Robô, tomadas e câmeras vivem no Wi-Fi 2,4 GHz — se a casa for grande, um roteador mesh vale mais que qualquer sensor. IP fixo para cérebro, bridge e robô evita “sumiu da rede”.</p></div>
+<div class="card"><h3>💾 Backup e segurança</h3><p>Backup automático diário + cópia fora do aparelho. Senha forte e autenticação em dois fatores no Home Assistant e na conta Amazon. Acesso de fora só via Tailscale (ou Link) — <b>nunca</b> abrir porta no roteador para o Home Assistant.</p></div>
+<div class="card"><h3>🐱 Gatos</h3><p>Zonas proibidas nos potes e na caixa de areia, cabos fora do chão nos primeiros dias e limpeza programada para horários em que eles estão tranquilos. O antiemaranhamento do Q10VF+ ajuda muito com pelos.</p></div>
+<div class="card"><h3>🔌 Se cair a energia</h3><p>Mini PC e roteador num nobreak pequeno (estimativa R$ 300–500) mantêm o cérebro vivo em quedas curtas e evitam corrupção. Ao voltar a energia, tudo religa sozinho — configure o mini PC para ligar automaticamente.</p></div>
+</div>
+</section>
+
+<section id="checklist">
+<h2>Checklist de execução, em ordem</h2>
+<p class="sub">Marque conforme avançar — o progresso fica nesta tela.</p>
+<div class="card check">
+<div class="bar"><i id="bar"></i></div>
+<p class="src" id="prog">0 de 12 concluídos</p>
+<label><input type="checkbox"><span><b>1.</b> Confirmar a voltagem da casa (110V ou 220V) — decide a oferta do robô</span></label>
+<label><input type="checkbox"><span><b>2.</b> Escolher o cérebro: testar num PC antigo ou comprar o mini PC N100</span></label>
+<label><input type="checkbox"><span><b>3.</b> Instalar o Home Assistant OS, ligar no cabo, IP fixo no roteador</span></label>
+<label><input type="checkbox"><span><b>4.</b> Criar conta, ativar backup automático e 2FA</span></label>
+<label><input type="checkbox"><span><b>5.</b> Instalar o app no celular e o Tailscale (acesso de fora)</span></label>
+<label><input type="checkbox"><span><b>6.</b> Integrar a bridge Philips Hue e montar cenas e painel por cômodo</span></label>
+<label><input type="checkbox"><span><b>7.</b> Comprar o Roborock Q10VF+ (ou Q10VF), mapear a casa e criar zonas proibidas dos gatos</span></label>
+<label><input type="checkbox"><span><b>8.</b> Rotinas de limpeza por cômodo + automações “Sair” e “Boa noite”</span></label>
+<label><input type="checkbox"><span><b>9.</b> Conectar a Alexa: teste grátis do Home Assistant Link ou skill manual</span></label>
+<label><input type="checkbox"><span><b>10.</b> Coordenador Zigbee + primeiros sensores (movimento e porta)</span></label>
+<label><input type="checkbox"><span><b>11.</b> Broadlink RM4 mini no EOS Slim + automação de chegada</span></label>
+<label><input type="checkbox"><span><b>12.</b> Revisar backup, testar restaurar e só então pensar em câmera e fechadura</span></label>
+</div>
+</section>
+
+<section>
+<h2>Fontes e preços</h2>
+<p class="sub">Conferidos em 26/12/2026, salvo indicação. Preço de marketplace muda rápido — confirme antes de fechar.</p>
+<ul class="src">
+<li>Roborock Q10VF+ R$ 2.316,57 no Pix (KaBuM/Fast Shop, 110V) e Q10VF R$ 1.499 — levantamento do monitoramento de preços de 26/12/2026.</li>
+<li>Raspberry Pi 5 8 GB na RoboCore: placa R$ 2.498,40 no Pix; com fonte e cartão, R$ 2.707,11 (26/12/2026) — <a href="https://antihype.com.br/c/software/macos-raspberry-pi-5-project-malum-como-roda/">antihype.com.br</a></li>
+<li>Mini PC Intel N100 (8 GB + SSD 256 GB): faixa estimada de R$ 900–1.400 no Brasil em 2026 — <a href="https://dicaspc.com.br/dicas/pc-de-entrada-para-criancas-em-2026-o-que-realmente-basta/">dicaspc.com.br</a></li>
+<li>Home Assistant Green: US$ 199 / € 179 recomendados, sem venda oficial no Brasil encontrada — <a href="https://rc.home-assistant.io/green">home-assistant.io/green</a></li>
+<li>Home Assistant Link (Nabu Casa): US$ 6,50/mês ou US$ 65/ano, 31 dias grátis — <a href="https://www.ssdnodes.com/learn/home-assistant-link-what-the-subscription-adds">ssdnodes.com</a></li>
+<li>Compatibilidade Roborock série Q / protocolo B01 Q10 — <a href="https://www.home-assistant.io/integrations/roborock">home-assistant.io/integrations/roborock</a> e integração estendida da comunidade: <a href="https://github.com/JoshuaSeidel/hass-roborock">github.com/JoshuaSeidel/hass-roborock</a></li>
+<li>Sonoff Dongle Max R$ 335,66 (Amazon, 03/12/2026) — <a href="https://guiadoaudio.com.br/hub-zigbee-matter-thread-qual-comprar-casa-inteligente-2026-echo-dot-max-novadigital-intelbras/">guiadoaudio.com.br</a></li>
+<li>Sensor de movimento SNZB-03P R$ 72,90 (nov/2026) e Aqara P2 Matter R$ 225,66 — <a href="https://guialivsmart.com.br/artigos/sonoff-snzb-03p-vs-aqara-p2-sensores-para-smartthings">guialivsmart.com.br</a></li>
+<li>Sensor de porta SNZB-04P R$ 74,85 e tomada Tapo P110 R$ 56,05 (09–10/12/2026) — <a href="https://aitecnologia.net/zigbee-wifi-ou-matter/">aitecnologia.net</a></li>
+<li>Presença por radar SNZB-06P R$ 94,39 no AliExpress (21/12/2026, importação) — <a href="https://nerdofertas.com/precos/p/sensor-de-presenca-humana-zigbee-sonoff-snzb-06p-1-10-pecas-com-radar-de-micro-ondas-5-8gh-5774510">nerdofertas.com</a></li>
+<li>Broadlink RM4 mini R$ 121,94 importado / R$ 196,09 na Amazon (dez/2026) — <a href="https://aitecnologia.net/controle-universal-wifi-alexa/">aitecnologia.net</a></li>
+<li>Sensor de clima SNZB-02D R$ 59,90 — <a href="https://atecheletronica.com/shopping/sonoff-snzb-02d-zigbee-lcd-sensor-inteligente-de-umidade-de-temperatura-funciona-com-o-suporte-de-zbbridge-verificacao-de-dados-em-tempo-real-via-ewelink-app-ifttt-17193194190">atecheletronica.com</a></li>
+<li>Câmera Tapo C200 R$ 189,56 (26/12/2026) — <a href="https://guiadoaudio.com.br/camera-seguranca-wi-fi-casa-inteligente-2026-tp-link-tapo-intelbras-wap/">guiadoaudio.com.br</a></li>
+<li>Fechadura Yale Lia Zigbee R$ 999,90 (fora de estoque na consulta — estimativa) — <a href="https://www.leroymerlin.com.br/fechadura-eletronica-yale-lia-branca-de-embutir-com-biometria-bluetooth-cartao-senha-wi-fi-e-hub-de-conectividade_92340913">leroymerlin.com.br</a></li>
+</ul>
+<p class="foot">Plano montado para o José em 26/12/2026: Alexa + Philips Hue + Tailscale já em casa; cérebro próprio com Home Assistant; Roborock Q10VF+ como robô. Próximo passo sugerido: confirmar a voltagem e decidir o cérebro — o resto anda fase a fase.</p>
+</section>
+</div>
+<script>
+var fmt=function(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});};
+function calc(){
+  var t=parseFloat(document.getElementById('brain').value)+parseFloat(document.getElementById('robot').value);
+  document.querySelectorAll('.exp:checked').forEach(function(c){t+=parseFloat(c.value);});
+  document.getElementById('total').textContent=fmt(t);
+}
+document.querySelectorAll('#brain,#robot,.exp').forEach(function(el){el.addEventListener('change',calc);});
+calc();
+var boxes=document.querySelectorAll('.check input[type=checkbox]');
+function prog(){
+  var done=0;
+  boxes.forEach(function(b){b.closest('label').classList.toggle('done',b.checked);if(b.checked)done++;});
+  document.getElementById('bar').style.width=(done/boxes.length*100)+'%';
+  document.getElementById('prog').textContent=done+' de '+boxes.length+' concluídos';
+}
+boxes.forEach(function(b){b.addEventListener('change',prog);});
+prog();
+</script>
+</body>
+</html>
