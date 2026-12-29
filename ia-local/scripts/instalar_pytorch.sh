@@ -10,7 +10,7 @@ fi
 
 echo "==> Instalando PyTorch (CPU) ..."
 source scripts/_ambiente.sh
-"$VENV_PIP" install torch --index-url https://download.pytorch.org/whl/cpu
+"$VENV_PY" -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 
 "$VENV_PY" -c "import torch; print('PyTorch', torch.__version__, '| CUDA:', torch.cuda.is_available())"
 echo "PyTorch instalado."

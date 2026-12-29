@@ -13,10 +13,10 @@ fi
 
 source scripts/_ambiente.sh
 echo "==> Atualizando pip ..."
-"$VENV_PIP" install --upgrade pip
+"$VENV_PY" -m pip install --upgrade pip
 
 echo "==> Instalando dependências (requirements.txt) ..."
-"$VENV_PIP" install -r requirements.txt
+"$VENV_PY" -m pip install -r requirements.txt
 
 mkdir -p data models notebooks
 
