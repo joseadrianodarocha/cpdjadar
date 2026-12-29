@@ -49,3 +49,15 @@ ia-local/
 - Python 3.10+
 - ~2 GB de disco para o ambiente base (PyTorch CPU adiciona ~1 GB)
 - Funciona em CPU; GPU é opcional
+
+## Agente de investimentos
+
+Agente local que conversa no terminal e usa o modelo (`src/modelo_investimentos.py`):
+
+```bash
+python src/agente_investimentos.py                 # conversa interativa
+python src/agente_investimentos.py "analisa ITSA4" # um comando só
+```
+
+Comandos: `analisa TICKER`, `compara A B C`, `carteira`, `indicadores TICKER`, `ajuda`, `sair`.
+Não é recomendação de investimento.
