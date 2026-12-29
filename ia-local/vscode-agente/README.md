@@ -4,9 +4,12 @@ Projeto do agente integrado à IA local, pensado em dois usos com o **mesmo
 código**:
 
 1. **Extensão no VS Code comum** — instala e usa hoje, sem compilar nada.
-2. **Extensão embutida no fork do Code-OSS** (`microsoft/vscode`) — a pasta
-   entra em `extensions/ia-local-agente` do fork, e a versão própria do
-   editor já nasce com o agente integrado.
+2. **Extensão embutida no fork do VSCodium** (`VSCodium/vscodium`) — o
+   VSCodium já é a distribuição livre do Code-OSS, sem telemetria e sem a
+   marca da Microsoft; o repositório dele são os scripts de build que clonam
+   o `microsoft/vscode`, aplicam patches e geram os binários. A pasta do
+   agente entra em `src/stable/extensions/ia-local-agente` do fork e a
+   versão própria do editor já nasce com o agente integrado.
 
 Nos dois casos, quem executa o modelo é o serviço local já existente
 (`src/servidor_interface.py`, http://localhost:8765):
@@ -41,15 +44,17 @@ npx @vscode/vsce package
 code --install-extension ia-local-agente-0.1.0.vsix
 ```
 
-## No fork do Code-OSS
+## No fork do VSCodium
 
-1. Fork de `microsoft/vscode` na conta do GitHub.
-2. Copiar esta pasta para `extensions/ia-local-agente` do fork e registrar a
-   extensão na lista de extensões embutidas do build.
-3. Ajustar nome/marca do produto (`product.json`) — a versão própria não pode
-   se chamar "Visual Studio Code".
-4. Compilar seguindo o guia do próprio repositório (Node + ferramentas
-   nativas; build pesado).
+1. Fork de `VSCodium/vscodium` na conta do GitHub.
+2. Copiar esta pasta para `src/stable/extensions/ia-local-agente` do fork.
+   O `prepare_vscode.sh` copia `src/stable/*` para dentro da árvore do
+   `vscode/` clonada no build, então a extensão cai em
+   `vscode/extensions/ia-local-agente` e entra como extensão embutida.
+3. Ajustar nome/marca do produto no `prepare_vscode.sh`/`product.json` do
+   fork, se quiser uma identidade própria além do VSCodium.
+4. Gerar os binários pelo build do próprio fork (GitHub Actions do
+   repositório ou scripts locais; build pesado, melhor no CI).
 
 Estrutura:
 
