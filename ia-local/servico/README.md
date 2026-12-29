@@ -13,6 +13,13 @@ Endereço: http://localhost:8765
 ```
 Se o PowerShell bloquear o script: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
 
+### Atalho na área de trabalho (Windows)
+Cria o atalho **IA Local** na área de trabalho. Ao clicar, ele inicia o
+serviço (se estiver parado) e abre http://localhost:8765 no navegador:
+```bash
+powershell -ExecutionPolicy Bypass -File servico/criar-atalho.ps1
+```
+
 ## Linux (systemd do usuário)
 ```bash
 ./servico/servico.sh instalar
