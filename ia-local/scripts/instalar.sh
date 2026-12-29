@@ -11,11 +11,12 @@ if [ ! -d .venv ]; then
   "$PYTHON" -m venv .venv
 fi
 
+source scripts/_ambiente.sh
 echo "==> Atualizando pip ..."
-.venv/bin/pip install --upgrade pip
+"$VENV_PIP" install --upgrade pip
 
 echo "==> Instalando dependências (requirements.txt) ..."
-.venv/bin/pip install -r requirements.txt
+"$VENV_PIP" install -r requirements.txt
 
 mkdir -p data models notebooks
 
@@ -24,6 +25,6 @@ echo "==> Verificando instalação ..."
 
 echo ""
 echo "Instalação concluída. Para usar:"
-echo "  source .venv/bin/activate"
+echo "  source .venv/bin/activate   (Windows Git Bash: source .venv/Scripts/activate)"
 echo "  python src/treinar_exemplo.py"
 echo "  jupyter lab"

@@ -2,7 +2,7 @@
 
 Ambiente local para criar, treinar e testar modelos de IA (machine learning e deep learning leve em CPU), com scripts prontos para baixar, instalar e configurar.
 
-## Instalação rápida (Linux/macOS)
+## Instalação rápida (Linux/macOS/Windows Git Bash)
 
 ```bash
 git clone https://github.com/joseadrianodarocha/cpdjadar.git
@@ -16,7 +16,7 @@ O script cria o ambiente virtual `.venv`, instala as dependências de `requireme
 ## Uso
 
 ```bash
-source .venv/bin/activate
+source .venv/bin/activate   # Windows Git Bash: source .venv/Scripts/activate
 python src/treinar_exemplo.py     # treina e salva um modelo de exemplo em models/
 python src/prever_exemplo.py      # carrega o modelo e faz previsões
 jupyter lab                        # notebooks em notebooks/

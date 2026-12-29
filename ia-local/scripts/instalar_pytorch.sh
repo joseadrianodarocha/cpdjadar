@@ -9,7 +9,8 @@ if [ ! -d .venv ]; then
 fi
 
 echo "==> Instalando PyTorch (CPU) ..."
-.venv/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu
+source scripts/_ambiente.sh
+"$VENV_PIP" install torch --index-url https://download.pytorch.org/whl/cpu
 
-.venv/bin/python -c "import torch; print('PyTorch', torch.__version__, '| CUDA:', torch.cuda.is_available())"
+"$VENV_PY" -c "import torch; print('PyTorch', torch.__version__, '| CUDA:', torch.cuda.is_available())"
 echo "PyTorch instalado."

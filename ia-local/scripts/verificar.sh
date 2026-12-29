@@ -3,15 +3,16 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-.venv/bin/python - <<'PY'
+source scripts/_ambiente.sh
+"$VENV_PY" - <<'PY'
 import numpy, pandas, sklearn, matplotlib
 print(f"numpy {numpy.__version__} | pandas {pandas.__version__} | scikit-learn {sklearn.__version__} | matplotlib {matplotlib.__version__}")
 PY
 
 echo "==> Treinando modelo de exemplo ..."
-.venv/bin/python src/treinar_exemplo.py
+"$VENV_PY" src/treinar_exemplo.py
 
 echo "==> Testando previsão ..."
-.venv/bin/python src/prever_exemplo.py
+"$VENV_PY" src/prever_exemplo.py
 
 echo "Ambiente OK."

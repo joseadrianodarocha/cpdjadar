@@ -9,7 +9,8 @@ if [ ! -d .venv ]; then
 fi
 
 echo "==> Registrando kernel 'ia-local' no Jupyter ..."
-.venv/bin/python -m ipykernel install --user --name ia-local --display-name "IA Local (Python)"
+source scripts/_ambiente.sh
+"$VENV_PY" -m ipykernel install --user --name ia-local --display-name "IA Local (Python)"
 
 if [ ! -f .env ]; then
   cat > .env <<'EOF'
