@@ -71,3 +71,14 @@ python src/servidor_interface.py
 
 Explorador de arquivos, editor com abas, terminal e painel do agente à direita —
 o chat executa o modelo de verdade.
+
+## Interface como serviço (Windows, Linux, macOS)
+
+Sobe no login e para como aplicativo — detalhes em `servico/README.md`:
+
+```powershell
+.\servico\servico.ps1 instalar   # Windows
+```
+```bash
+./servico/servico.sh instalar     # Linux e macOS
+```
