@@ -82,3 +82,11 @@ Sobe no login e para como aplicativo — detalhes em `servico/README.md`:
 ```bash
 ./servico/servico.sh instalar     # Linux e macOS
 ```
+
+## Instalador por ambiente
+
+Um comando instala tudo e abre a interface (detalhes em `instaladores/README.md`):
+
+- Windows: `powershell -ExecutionPolicy Bypass -File instaladores\instalar-windows.ps1`
+- Linux: `./instaladores/instalar-linux.sh`
+- macOS: `./instaladores/instalar-macos.sh`
