@@ -61,3 +61,13 @@ python src/agente_investimentos.py "analisa ITSA4" # um comando só
 
 Comandos: `analisa TICKER`, `compara A B C`, `carteira`, `indicadores TICKER`, `ajuda`, `sair`.
 Não é recomendação de investimento.
+
+## Interface (estilo VS Code + agente)
+
+```bash
+python src/servidor_interface.py
+# abra http://localhost:8765
+```
+
+Explorador de arquivos, editor com abas, terminal e painel do agente à direita —
+o chat executa o modelo de verdade.

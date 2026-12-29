@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IA Local — Agente de Investimentos</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:#1e1e1e;color:#d4d4d4;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+#topo{background:#3c3c3c;color:#ccc;font-size:12px;padding:6px 12px;display:flex;gap:16px;align-items:center}
+#topo b{color:#fff}
+#principal{flex:1;display:flex;min-height:0}
+#atividade{width:48px;background:#333;display:flex;flex-direction:column;align-items:center;padding-top:8px;gap:18px;font-size:20px;color:#858585}
+#atividade .ativo{color:#fff;border-left:2px solid #fff;padding-left:6px;margin-left:-8px}
+#arquivos{width:220px;background:#252526;padding:10px 0;font-size:13px;overflow:auto}
+#arquivos h4{font-size:11px;letter-spacing:1px;color:#bbb;padding:0 16px 8px}
+.arq{padding:3px 16px;cursor:pointer;white-space:nowrap}
+.arq:hover{background:#2a2d2e}.arq.sel{background:#37373d;color:#fff}
+.pasta{color:#bbb;padding:3px 16px}
+#centro{flex:1;display:flex;flex-direction:column;min-width:0}
+#abas{background:#252526;display:flex;font-size:13px}
+.aba{padding:8px 16px;background:#2d2d2d;color:#969696;cursor:pointer;border-right:1px solid #1e1e1e}
+.aba.ativa{background:#1e1e1e;color:#fff;border-top:1px solid #007acc}
+#editor{flex:1;overflow:auto;padding:16px 20px;font-family:Consolas,'Courier New',monospace;font-size:13.5px;line-height:1.55;white-space:pre}
+.kw{color:#569cd6}.str{color:#ce9178}.com{color:#6a9955}.num{color:#b5cea8}.fn{color:#dcdcaa}
+#terminal{height:170px;background:#1e1e1e;border-top:1px solid #3c3c3c;display:flex;flex-direction:column}
+#terminal .cab{font-size:11px;letter-spacing:1px;color:#bbb;padding:6px 16px;border-bottom:1px solid #2d2d2d}
+#saida{flex:1;overflow:auto;padding:8px 16px;font-family:Consolas,monospace;font-size:12.5px;white-space:pre-wrap}
+#agente{width:380px;background:#252526;border-left:1px solid #3c3c3c;display:flex;flex-direction:column}
+#agente .cab{padding:10px 16px;border-bottom:1px solid #3c3c3c;display:flex;justify-content:space-between;align-items:center}
+#agente .cab b{color:#fff;font-size:14px}
+.ponto{width:8px;height:8px;border-radius:50%;background:#4ec9b0;display:inline-block;margin-right:6px}
+#chat{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:92%;padding:10px 12px;border-radius:10px;font-size:13.5px;line-height:1.5;white-space:pre-wrap}
+.eu{align-self:flex-end;background:#0e639c;color:#fff}
+.ia{align-self:flex-start;background:#2d2d30;border:1px solid #3c3c3c}
+.passo{align-self:flex-start;font-size:12px;color:#9cdcfe;background:#1f2a33;border:1px solid #264f78;padding:6px 10px;border-radius:8px}
+#entrada{display:flex;gap:8px;padding:12px;border-top:1px solid #3c3c3c}
+#entrada input{flex:1;background:#3c3c3c;border:1px solid #555;color:#fff;border-radius:8px;padding:10px 12px;font-size:13.5px;outline:none}
+#entrada button{background:#0e639c;color:#fff;border:0;border-radius:8px;padding:0 18px;cursor:pointer;font-size:13.5px}
+#entrada button:hover{background:#1177bb}
+.sugestoes{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
+.sugestoes button{background:#2d2d30;color:#9cdcfe;border:1px solid #3c3c3c;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}
+#status{background:#007acc;color:#fff;font-size:12px;padding:4px 12px;display:flex;gap:18px}
+@media(max-width:900px){#arquivos,#atividade{display:none}#agente{width:46%}}
+</style></head><body>
+<div id="topo"><b>IA Local</b><span>Arquivo</span><span>Editar</span><span>Executar</span><span>Terminal</span><span style="margin-left:auto">agente_investimentos.py — cpdjadar/ia-local</span></div>
+<div id="principal">
+ <div id="atividade"><span class="ativo" title="Explorador">🗂</span><span title="Buscar">🔍</span><span title="Git">🌿</span><span title="Executar">▶</span><span title="Extensões">🧩</span></div>
+ <div id="arquivos"><h4>EXPLORADOR — IA-LOCAL</h4>
+  <div class="pasta">▾ interface</div><div class="arq" data-arq="index.html">&nbsp;&nbsp;index.html</div>
+  <div class="pasta">▾ notebooks</div>
+  <div class="arq" data-arq="01_primeiro_modelo.ipynb">&nbsp;&nbsp;01_primeiro_modelo.ipynb</div>
+  <div class="arq" data-arq="02_modelo_investimentos.ipynb">&nbsp;&nbsp;02_modelo_investimentos.ipynb</div>
+  <div class="pasta">▾ scripts</div>
+  <div class="arq" data-arq="instalar.sh">&nbsp;&nbsp;instalar.sh</div>
+  <div class="arq" data-arq="configurar.sh">&nbsp;&nbsp;configurar.sh</div>
+  <div class="arq" data-arq="verificar.sh">&nbsp;&nbsp;verificar.sh</div>
+  <div class="pasta">▾ src</div>
+  <div class="arq sel" data-arq="agente_investimentos.py">&nbsp;&nbsp;agente_investimentos.py</div>
+  <div class="arq" data-arq="modelo_investimentos.py">&nbsp;&nbsp;modelo_investimentos.py</div>
+  <div class="arq" data-arq="treinar_exemplo.py">&nbsp;&nbsp;treinar_exemplo.py</div>
+  <div class="arq" data-arq="README.md">README.md</div>
+  <div class="arq" data-arq="requirements.txt">requirements.txt</div>
+ </div>
+ <div id="centro">
+  <div id="abas"><div class="aba ativa" id="aba-atual">agente_investimentos.py</div><div class="aba">modelo_investimentos.py</div></div>
+  <div id="editor"></div>
+  <div id="terminal"><div class="cab">TERMINAL</div><div id="saida">(.venv) ~/cpdjadar/ia-local (main)
+$ python src/servidor_interface.py
+Interface do agente em http://localhost:8765
+</div></div>
+ </div>
+ <div id="agente">
+  <div class="cab"><b><span class="ponto"></span>Agente IA</b><span style="font-size:12px;color:#9cdcfe">modelo local</span></div>
+  <div id="chat">
+   <div class="msg ia">Olá, José. Sou seu agente local de investimentos. Peça uma análise, uma comparação ou a carteira inteira — eu executo o modelo e te mostro o resultado com a acurácia.</div>
+  </div>
+  <div class="sugestoes">
+   <button>analisa ITSA4</button><button>compara PETR4 VALE3 ITSA4</button>
+   <button>carteira</button><button>indicadores XPML11</button><button>ajuda</button>
+  </div>
+  <div id="entrada"><input id="texto" placeholder="Peça ao agente… (ex.: analisa KNRI11)" autocomplete="off"><button id="enviar">Enviar</button></div>
+ </div>
+</div>
+<div id="status"><span>⎇ main</span><span>Python 3.13</span><span>.venv</span><span style="margin-left:auto">IA Local · localhost:8765</span></div>
+<script>
+const CODIGO = {
+"agente_investimentos.py": `<span class="com"># Agente de IA local que usa o modelo de investimentos</span>
+<span class="kw">import</span> re, sys
+<span class="kw">from</span> modelo_investimentos <span class="kw">import</span> baixar, indicadores
+
+CARTEIRA = [<span class="str">"PETR4"</span>, <span class="str">"VALE3"</span>, <span class="str">"ITSA4"</span>, <span class="str">"XPML11"</span>,
+            <span class="str">"KNRI11"</span>, <span class="str">"HGBS11"</span>, <span class="str">"HGCR11"</span>, <span class="str">"ALZR11"</span>]
+
+<span class="kw">def</span> <span class="fn">analisar</span>(ticker):
+    df = indicadores(baixar(ticker))
+    modelo = RandomForestClassifier(n_estimators=<span class="num">300</span>)
+    <span class="com"># treina no passado, testa no futuro</span>
+    ...
+    <span class="kw">return</span> probabilidade_de_alta
+
+<span class="kw">def</span> <span class="fn">responder</span>(texto):
+    <span class="com"># entende: analisa / compara / carteira / indicadores</span>
+    ...`,
+"modelo_investimentos.py": `<span class="com"># Prevê se a ação sobe nos próximos 5 pregões</span>
+<span class="kw">def</span> <span class="fn">baixar</span>(ticker): ...        <span class="com"># histórico Yahoo Finance</span>
+<span class="kw">def</span> <span class="fn">indicadores</span>(df): ...     <span class="com"># RSI, médias, volatilidade</span>
+HORIZONTE = <span class="num">5</span>`,
+"README.md": `<span class="com"># IA Local</span>
+Ambiente local para criação de modelos de IA.
+Scripts: baixar, instalar, configurar, verificar.
+Agente: python src/agente_investimentos.py
+Interface: python src/servidor_interface.py`,
+"requirements.txt": `numpy
+pandas
+scikit-learn
+matplotlib
+jupyterlab
+ipykernel
+joblib`,
+"instalar.sh": `<span class="com">#!/usr/bin/env bash</span>
+<span class="com"># cria .venv, instala dependências e verifica</span>
+./scripts/instalar.sh`,
+"configurar.sh": `<span class="com">#!/usr/bin/env bash</span>
+<span class="com"># registra kernel Jupyter + cria .env</span>
+./scripts/configurar.sh`,
+"verificar.sh": `<span class="com">#!/usr/bin/env bash</span>
+<span class="com"># importa bibliotecas e treina exemplo</span>
+./scripts/verificar.sh`,
+"index.html": `<span class="com">&lt;!-- interface estilo VS Code + agente --&gt;</span>`,
+"01_primeiro_modelo.ipynb": `<span class="com"># Notebook: primeiro modelo (Iris)</span>`,
+"02_modelo_investimentos.ipynb": `<span class="com"># Notebook: modelo com investimentos</span>`,
+"treinar_exemplo.py": `<span class="com"># Random Forest no dataset Iris</span>`
+};
+const editor=document.getElementById('editor'), aba=document.getElementById('aba-atual');
+function abrir(nome){editor.innerHTML=CODIGO[nome]||nome;aba.textContent=nome;
+ document.querySelectorAll('.arq').forEach(a=>a.classList.toggle('sel',a.dataset.arq===nome));}
+document.querySelectorAll('.arq').forEach(a=>a.onclick=()=>abrir(a.dataset.arq));
+abrir('agente_investimentos.py');
+
+const chat=document.getElementById('chat'), saida=document.getElementById('saida'),
+      texto=document.getElementById('texto');
+function bolha(classe,conteudo){const d=document.createElement('div');d.className=classe;
+ d.textContent=conteudo;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;}
+async function enviar(pedido){
+ pedido=(pedido||texto.value).trim(); if(!pedido)return; texto.value='';
+ bolha('msg eu',pedido);
+ const passo=bolha('passo','⚙ executando modelo local…');
+ saida.textContent+=`$ agente "${pedido}"\n`; saida.scrollTop=saida.scrollHeight;
+ try{
+  const r=await fetch('/api/agente',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({mensagem:pedido})});
+  const dados=await r.json(); passo.remove();
+  bolha('msg ia',dados.resposta);
+  saida.textContent+=dados.resposta.split('\n')[0]+'\n';
+ }catch(e){passo.remove();
+  bolha('msg ia','Não consegui falar com o servidor local. Inicie com: python src/servidor_interface.py');}
+ saida.scrollTop=saida.scrollHeight;
+}
+document.getElementById('enviar').onclick=()=>enviar();
+texto.addEventListener('keydown',e=>{if(e.key==='Enter')enviar();});
+document.querySelectorAll('.sugestoes button').forEach(b=>b.onclick=()=>enviar(b.textContent));
+</script></body></html>
