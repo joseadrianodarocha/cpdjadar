@@ -1,0 +1,51 @@
+# IA Local — ambiente para criação de modelos
+
+Ambiente local para criar, treinar e testar modelos de IA (machine learning e deep learning leve em CPU), com scripts prontos para baixar, instalar e configurar.
+
+## Instalação rápida (Linux/macOS)
+
+```bash
+git clone https://github.com/joseadrianodarocha/cpdjadar.git
+cd cpdjadar/ia-local
+chmod +x scripts/*.sh
+./scripts/instalar.sh
+```
+
+O script cria o ambiente virtual `.venv`, instala as dependências de `requirements.txt` e roda o teste de verificação.
+
+## Uso
+
+```bash
+source .venv/bin/activate
+python src/treinar_exemplo.py     # treina e salva um modelo de exemplo em models/
+python src/prever_exemplo.py      # carrega o modelo e faz previsões
+jupyter lab                        # notebooks em notebooks/
+```
+
+## Scripts
+
+| Script | O que faz |
+|---|---|
+| `scripts/baixar.sh` | Baixa/clona o projeto do GitHub (ou atualiza com `git pull`) |
+| `scripts/instalar.sh` | Cria `.venv`, instala dependências e verifica |
+| `scripts/configurar.sh` | Configura kernel do Jupyter e variáveis de ambiente |
+| `scripts/verificar.sh` | Testa imports e treina o modelo de exemplo |
+| `scripts/instalar_pytorch.sh` | (Opcional) Instala PyTorch CPU para redes neurais |
+
+## Estrutura
+
+```
+ia-local/
+├── scripts/        # shell scripts de download, instalação e configuração
+├── src/            # código de treino e previsão
+├── notebooks/      # Jupyter notebooks
+├── data/           # datasets (não versionados)
+├── models/         # modelos treinados (não versionados)
+└── requirements.txt
+```
+
+## Requisitos
+
+- Python 3.10+
+- ~2 GB de disco para o ambiente base (PyTorch CPU adiciona ~1 GB)
+- Funciona em CPU; GPU é opcional
