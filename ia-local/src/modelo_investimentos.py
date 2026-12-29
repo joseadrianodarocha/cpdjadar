@@ -43,27 +43,31 @@ def indicadores(df):
     df["alvo"] = (p.shift(-HORIZONTE) > p).astype(int)  # sobe em 5 pregões?
     return df
 
-df = indicadores(baixar(TICKER))
-colunas = ["retorno_1d","retorno_5d","retorno_21d","media_9","media_21",
-           "media_50","rsi_14","volatilidade_21d","volume_relativo"]
-treino = df.dropna(subset=colunas + ["alvo"]).iloc[:-HORIZONTE]
-corte = int(len(treino) * 0.8)
-X_treino, y_treino = treino[colunas].iloc[:corte], treino["alvo"].iloc[:corte]
-X_teste, y_teste = treino[colunas].iloc[corte:], treino["alvo"].iloc[corte:]
+def main():
+    df = indicadores(baixar(TICKER))
+    colunas = ["retorno_1d","retorno_5d","retorno_21d","media_9","media_21",
+               "media_50","rsi_14","volatilidade_21d","volume_relativo"]
+    treino = df.dropna(subset=colunas + ["alvo"]).iloc[:-HORIZONTE]
+    corte = int(len(treino) * 0.8)
+    X_treino, y_treino = treino[colunas].iloc[:corte], treino["alvo"].iloc[:corte]
+    X_teste, y_teste = treino[colunas].iloc[corte:], treino["alvo"].iloc[corte:]
 
-modelo = RandomForestClassifier(n_estimators=300, random_state=42, n_jobs=-1)
-modelo.fit(X_treino, y_treino)
-previsoes = modelo.predict(X_teste)
-base = max(y_teste.mean(), 1 - y_teste.mean())  # chutar sempre o lado mais comum
-print(f"{TICKER}: {len(treino)} pregões | teste nos últimos {len(X_teste)}")
-print(f"Acurácia do modelo: {accuracy_score(y_teste, previsoes):.1%} | chute fixo: {base:.1%}")
-print(classification_report(y_teste, previsoes, target_names=["cai", "sobe"]))
+    modelo = RandomForestClassifier(n_estimators=300, random_state=42, n_jobs=-1)
+    modelo.fit(X_treino, y_treino)
+    previsoes = modelo.predict(X_teste)
+    base = max(y_teste.mean(), 1 - y_teste.mean())  # chutar sempre o lado mais comum
+    print(f"{TICKER}: {len(treino)} pregões | teste nos últimos {len(X_teste)}")
+    print(f"Acurácia do modelo: {accuracy_score(y_teste, previsoes):.1%} | chute fixo: {base:.1%}")
+    print(classification_report(y_teste, previsoes, target_names=["cai", "sobe"]))
 
-ultimo = df.dropna(subset=colunas).iloc[[-1]]
-prob = modelo.predict_proba(ultimo[colunas])[0][1]
-print(f"Último fechamento ({ultimo.index[0].date()}): R$ {ultimo['fechamento'].iloc[0]:.2f}")
-print(f"Probabilidade de subir nos próximos {HORIZONTE} pregões: {prob:.1%}")
+    ultimo = df.dropna(subset=colunas).iloc[[-1]]
+    prob = modelo.predict_proba(ultimo[colunas])[0][1]
+    print(f"Último fechamento ({ultimo.index[0].date()}): R$ {ultimo['fechamento'].iloc[0]:.2f}")
+    print(f"Probabilidade de subir nos próximos {HORIZONTE} pregões: {prob:.1%}")
 
-destino = Path(__file__).resolve().parent.parent / "models" / f"modelo_{TICKER.lower()}.joblib"
-joblib.dump(modelo, destino)
-print(f"Modelo salvo em {destino}")
+    destino = Path(__file__).resolve().parent.parent / "models" / f"modelo_{TICKER.lower()}.joblib"
+    joblib.dump(modelo, destino)
+    print(f"Modelo salvo em {destino}")
+
+if __name__ == "__main__":
+    main()
